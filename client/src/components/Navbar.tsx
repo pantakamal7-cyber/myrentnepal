@@ -2,13 +2,32 @@
  * MYRENT Navbar – Terracotta & Ink design
  * Sticky top navigation with brand identity and key CTAs
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "../supabaseClient";
 import { Link, useLocation } from "wouter";
 import { Menu, X, Home, Search, PlusCircle, User, ShieldCheck } from "lucide-react";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) =>
+      setUserEmail(data.session?.user?.email ?? null)
+    );
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) =>
+      setUserEmail(session?.user?.email ?? null)
+    );
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    localStorage.removeItem("myrent_role");
+    setMenuOpen(false);
+    navigate("/");
+  };
 
   const navLinks = [
     { href: "/", label: "Home", icon: Home },
@@ -52,13 +71,28 @@ export default function Navbar() {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
-            <Link
-              href="/login"
-              className="text-sm font-medium text-[#F5EFE0]/80 hover:text-[#F5EFE0] transition-colors"
-              style={{ fontFamily: "'DM Sans', sans-serif" }}
-            >
-              Sign In
-            </Link>
+            {userEmail ? (
+              <>
+                <span className="text-sm text-[#F5EFE0]/80 max-w-[180px] truncate" title={userEmail} style={{ fontFamily: "'DM Sans', sans-serif" }}>
+                  {userEmail}
+                </span>
+                <button
+                  onClick={handleSignOut}
+                  className="text-sm font-medium text-[#F5EFE0]/80 hover:text-[#F5EFE0] transition-colors"
+                  style={{ fontFamily: "'DM Sans', sans-serif" }}
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                className="text-sm font-medium text-[#F5EFE0]/80 hover:text-[#F5EFE0] transition-colors"
+                style={{ fontFamily: "'DM Sans', sans-serif" }}
+              >
+                Sign In
+              </Link>
+            )}
             <Link
               href="/list-property"
               className="bg-[#C4622D] text-white text-sm font-semibold px-4 py-2 hover:bg-[#a85226] transition-all duration-150 active:scale-95"
@@ -103,14 +137,24 @@ export default function Navbar() {
               );
             })}
             <div className="mt-3 pt-3 border-t border-white/10 flex gap-2">
-              <Link
-                href="/login"
-                onClick={() => setMenuOpen(false)}
-                className="flex-1 text-center py-2.5 text-sm font-medium text-[#F5EFE0]/80 border border-white/20 hover:bg-white/5 transition-colors"
-                style={{ fontFamily: "'DM Sans', sans-serif" }}
-              >
-                Sign In
-              </Link>
+              {userEmail ? (
+                <button
+                  onClick={handleSignOut}
+                  className="flex-1 text-center py-2.5 text-sm font-medium text-[#F5EFE0]/80 border border-white/20 hover:bg-white/5 transition-colors truncate px-2"
+                  style={{ fontFamily: "'DM Sans', sans-serif" }}
+                >
+                  Sign Out ({userEmail})
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex-1 text-center py-2.5 text-sm font-medium text-[#F5EFE0]/80 border border-white/20 hover:bg-white/5 transition-colors"
+                  style={{ fontFamily: "'DM Sans', sans-serif" }}
+                >
+                  Sign In
+                </Link>
+              )}
               <Link
                 href="/list-property"
                 onClick={() => setMenuOpen(false)}
