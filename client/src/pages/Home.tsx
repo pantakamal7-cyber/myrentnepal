@@ -12,7 +12,8 @@ import {
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PropertyCard from "@/components/PropertyCard";
-import { MOCK_LISTINGS, KATHMANDU_LOCATIONS, PROPERTY_TYPES } from "@/lib/data";
+import { KATHMANDU_LOCATIONS, PROPERTY_TYPES } from "@/lib/data";
+import { useListings } from "@/lib/listings";
 
 const HERO_IMG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663755386170/8e4NgY2DZA8BzBnmerH6zW/hero_kathmandu-n5m7iM9LSMmw95w8MNqWwJ.webp";
 
@@ -39,8 +40,9 @@ export default function Home() {
     window.location.href = `/listings?location=${encodeURIComponent(areaName)}`;
   };
 
-  const verifiedListings = MOCK_LISTINGS.filter((l) => l.is_verified && l.availability_status === "Available");
-  const recentListings = MOCK_LISTINGS.filter((l) => l.availability_status === "Available").slice(0, 6);
+  const { listings } = useListings();
+  const verifiedListings = listings.filter((l) => l.is_verified && l.availability_status === "Available");
+  const recentListings = listings.filter((l) => l.availability_status === "Available").slice(0, 6);
 
   return (
     <div className="min-h-screen flex flex-col" style={{ fontFamily: "'DM Sans', sans-serif" }}>

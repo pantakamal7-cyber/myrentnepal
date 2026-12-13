@@ -3,7 +3,7 @@
  * Prioritizes real photos, large bold pricing, utility rules, and direct CTA buttons.
  * Includes Report button (Rule C), Broker-free confirmation, and expiry warning.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useLocation } from "wouter";
 import {
   MapPin, Phone, MessageCircle, Flag, ShieldCheck, Ban, Clock,
@@ -15,7 +15,8 @@ import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PropertyCard from "@/components/PropertyCard";
-import { MOCK_LISTINGS, formatNPR, getDaysUntilExpiry } from "@/lib/data";
+import { formatNPR, getDaysUntilExpiry, type Listing } from "@/lib/data";
+import { fetchListingById, useListings } from "@/lib/listings";
 import { MapView } from "@/components/Map";
 
 export default function PropertyDetail() {
@@ -27,7 +28,38 @@ export default function PropertyDetail() {
   const [reportSubmitted, setReportSubmitted] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  const listing = MOCK_LISTINGS.find((l) => l.property_id === id);
+  const { listings, loading: listingsLoading } = useListings();
+  const [fetched, setFetched] = useState<Listing | null>(null);
+  const [fetchDone, setFetchDone] = useState(false);
+
+  const listing = listings.find((l) => l.property_id === id) ?? fetched ?? undefined;
+
+  // Real Supabase listings may not be in the list yet (e.g. direct link):
+  // fetch this one by id before declaring it not found.
+  useEffect(() => {
+    if (!id || listings.some((l) => l.property_id === id)) return;
+    let cancelled = false;
+    fetchListingById(id).then((row) => {
+      if (cancelled) return;
+      setFetched(row);
+      setFetchDone(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [id, listings]);
+
+  if (!listing && (listingsLoading || !fetchDone)) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <div className="flex-1 flex items-center justify-center">
+          <p className="text-muted-foreground">Loading listing…</p>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!listing) {
     return (
@@ -56,7 +88,7 @@ export default function PropertyDetail() {
 
   const daysLeft = getDaysUntilExpiry(listing.expiry_date);
   const isExpiringSoon = daysLeft <= 3 && daysLeft > 0;
-  const related = MOCK_LISTINGS.filter(
+  const related = listings.filter(
     (l) => l.property_id !== listing.property_id && l.location === listing.location && l.availability_status === "Available"
   ).slice(0, 3);
 

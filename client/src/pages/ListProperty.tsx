@@ -66,16 +66,51 @@ export default function ListProperty() {
     }
 
     try {
-      // 1. Send form data matching your object mapping structure cleanly
-      const { data, error } = await supabase
-        .from('Listing') 
-        .insert([
-          { 
-            title: form.title, 
-            price: Number(form.price), 
-            is_verified: false 
-          }
-        ]);
+      // Send every field the form collects. Column names match the
+      // "Listing" table setup SQL (myrentnepal-supabase-sql.md).
+      const fullRow = {
+        title: form.title,
+        price: Number(form.price),
+        is_verified: false,
+        landlord_name: form.full_name,
+        landlord_phone: form.phone,
+        landlord_email: form.email,
+        property_type: form.property_type,
+        location: form.location,
+        exact_address: form.exact_address,
+        security_deposit: form.deposit ? Number(form.deposit) : null,
+        bedrooms: form.bedrooms ? Number(form.bedrooms) : null,
+        bathrooms: form.bathrooms ? Number(form.bathrooms) : null,
+        area_sqft: form.area ? Number(form.area) : null,
+        description: form.description,
+        water_availability: form.water,
+        parking_bike: form.parking_bike,
+        parking_car: form.parking_car,
+        electricity_submeter: form.submeter,
+        amenities: form.amenities,
+        doc_type: form.doc_type,
+        is_broker_free: form.broker_confirmed,
+      };
+
+      let { error } = await supabase.from("Listing").insert([fullRow]);
+
+      // If the table is missing some columns (setup SQL not run yet),
+      // save at least the basics rather than losing the submission,
+      // and tell the landlord plainly that details were not all saved.
+      const missingColumn =
+        error && (error.code === "PGRST204" || error.code === "42703" || /column/i.test(error.message));
+      if (missingColumn) {
+        const retry = await supabase
+          .from("Listing")
+          .insert([{ title: form.title, price: Number(form.price), is_verified: false }]);
+        error = retry.error;
+        if (!error) {
+          toast.warning("Listing saved with basic details only", {
+            description:
+              "Some details could not be saved yet. Our team will contact you to complete your listing.",
+          });
+        }
+      }
 
       if (error) {
         console.error("Supabase Database Error:", error.message);

@@ -5,9 +5,11 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PropertyCard from "@/components/PropertyCard";
 import FilterPanel from "@/components/FilterPanel";
-import { MOCK_LISTINGS, type PropertyType } from "@/lib/data";
+import { type PropertyType } from "@/lib/data";
+import { useListings } from "@/lib/listings";
 
 export default function Listings() {
+  const { listings } = useListings();
   const searchStr = useSearch();
   const getParam = (k: string) => new URLSearchParams(window.location.search).get(k) || "";
 
@@ -37,7 +39,7 @@ export default function Listings() {
   };
 
   const filtered = useMemo(() => {
-    return MOCK_LISTINGS.filter((l) => {
+    return listings.filter((l) => {
       if (l.availability_status !== "Available") return false;
       if (query && !l.title.toLowerCase().includes(query.toLowerCase()) && !l.location.toLowerCase().includes(query.toLowerCase()) && !l.description.toLowerCase().includes(query.toLowerCase())) return false;
       if (location && l.location !== location) return false;
@@ -49,7 +51,7 @@ export default function Listings() {
       if (parkingOnly && !l.parking_bike && !l.parking_car) return false;
       return true;
     });
-  }, [query, location, propertyType, minPrice, maxPrice, verifiedOnly, noBrokerOnly, waterOnly, parkingOnly]);
+  }, [listings, query, location, propertyType, minPrice, maxPrice, verifiedOnly, noBrokerOnly, waterOnly, parkingOnly]);
 
   const clearFilters = () => {
     setQuery(""); setLocation(""); setPropertyType(""); setMinPrice(0); setMaxPrice(100000);
@@ -95,7 +97,7 @@ export default function Listings() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filtered.map((item, idx) => <PropertyCard key={item.id || idx} property={item} index={idx} />)}
+                {filtered.map((item, idx) => <PropertyCard key={item.property_id || idx} property={item} index={idx} />)}
               </div>
             )}
           </div>
