@@ -5,7 +5,7 @@ import { supabase } from '../supabaseClient';
  * Includes document upload for verification
  * Includes 14-day expiry notice (Rule B)
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import {
   ShieldCheck, Ban, Clock, Upload, CheckCircle2, AlertTriangle,
@@ -21,6 +21,28 @@ type Step = 1 | 2 | 3 | 4;
 export default function ListProperty() {
   const [, navigate] = useLocation();
   const [step, setStep] = useState<Step>(1);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState("");
+
+  // Listing a property requires sign-in (viewing stays open).
+  // Signed-out visitors are sent to the email-code login first.
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      const user = data.session?.user;
+      if (!user) {
+        toast.error("Please sign in to list a property", {
+          description: "We verify every landlord by email before listing.",
+        });
+        navigate("/login");
+        return;
+      }
+      setUserId(user.id);
+      setUserEmail(user.email ?? "");
+      setForm((f) => ({ ...f, email: f.email || user.email || "" }));
+      setAuthChecked(true);
+    });
+  }, [navigate]);
   const [submitted, setSubmitted] = useState(false);
 
   // Form state
@@ -61,6 +83,11 @@ export default function ListProperty() {
   };
 
   const handleSubmit = async () => {
+    if (!userId) {
+      toast.error("Please sign in to list a property");
+      navigate("/login");
+      return;
+    }
     if (!form.broker_confirmed) {
       toast.error("You must confirm the broker-free pledge to list on MYRENT.");
       return;
@@ -76,7 +103,7 @@ export default function ListProperty() {
         // the live table 2026-12-13): property_id, landlord_id,
         // security_deposit_npr, ward, date_listed, expiry_date.
         property_id: crypto.randomUUID(),
-        landlord_id: crypto.randomUUID(),
+        landlord_id: userId ?? crypto.randomUUID(),
         title: form.title,
         price_npr: Number(form.price),
         security_deposit_npr: form.deposit ? Number(form.deposit) : 0,
@@ -86,7 +113,7 @@ export default function ListProperty() {
         is_verified: false,
         landlord_name: form.full_name,
         landlord_phone: form.phone,
-        landlord_email: form.email,
+        landlord_email: form.email || userEmail,
         property_type: form.property_type,
         location: form.location,
         exact_address: form.exact_address,
@@ -150,6 +177,17 @@ export default function ListProperty() {
     { n: 3, label: "Utilities & Amenities" },
     { n: 4, label: "Verify & Submit" },
   ];
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen flex flex-col" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+        <Navbar />
+        <div className="flex-1 flex items-center justify-center py-16">
+          <p className="text-sm text-muted-foreground">Checking your sign-in…</p>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
   if (submitted) {
     return (
       <div className="min-h-screen flex flex-col" style={{ fontFamily: "'DM Sans', sans-serif" }}>
