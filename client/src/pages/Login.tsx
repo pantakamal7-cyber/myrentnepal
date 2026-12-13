@@ -1,47 +1,84 @@
 /*
- * MYRENT Login Page – Phone OTP verification
+ * MYRENT Login Page – Email OTP verification (Supabase Auth)
  * "Nepali Terracotta & Ink" Design
+ *
+ * Sends a real 6-digit code via supabase.auth.signInWithOtp and
+ * verifies it with supabase.auth.verifyOtp. The Supabase email
+ * template must include {{ .Token }} for the code to appear in
+ * the email (Authentication → Email Templates → Magic Link).
  */
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Phone, ShieldCheck, ArrowRight, ChevronLeft } from "lucide-react";
+import { Mail, ShieldCheck, ArrowRight, ChevronLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { supabase } from "../supabaseClient";
 
-type LoginStep = "phone" | "otp" | "role";
+type LoginStep = "email" | "otp" | "role";
 
 export default function Login() {
   const [, navigate] = useLocation();
-  const [step, setStep] = useState<LoginStep>("phone");
-  const [phone, setPhone] = useState("");
+  const [step, setStep] = useState<LoginStep>("email");
+  const [email, setEmail] = useState("");
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [role, setRole] = useState<"Tenant" | "Landlord" | "">("");
+  const [sending, setSending] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
-  const handleSendOTP = () => {
-    if (!phone || phone.length < 10) {
-      toast.error("Please enter a valid phone number.");
+  const handleSendOTP = async () => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      toast.error("Please enter a valid email address.");
       return;
     }
-    toast.success("OTP sent!", { description: `A 6-digit code has been sent to ${phone}` });
+    setSending(true);
+    const { error } = await supabase.auth.signInWithOtp({
+      email: cleanEmail,
+      options: { shouldCreateUser: true },
+    });
+    setSending(false);
+    if (error) {
+      toast.error("Could not send the code", { description: error.message });
+      return;
+    }
+    setEmail(cleanEmail);
+    toast.success("Code sent!", {
+      description: `A 6-digit code has been emailed to ${cleanEmail}. Check your inbox and spam folder.`,
+    });
     setStep("otp");
   };
 
-  const handleVerifyOTP = () => {
+  const handleVerifyOTP = async () => {
     const code = otp.join("");
     if (code.length < 6) {
-      toast.error("Please enter the complete 6-digit OTP.");
+      toast.error("Please enter the complete 6-digit code.");
       return;
     }
-    toast.success("Phone verified!");
+    setVerifying(true);
+    const { error } = await supabase.auth.verifyOtp({
+      email,
+      token: code,
+      type: "email",
+    });
+    setVerifying(false);
+    if (error) {
+      toast.error("That code didn't work", {
+        description: "It may have expired or been mistyped. Request a new code and try again.",
+      });
+      return;
+    }
+    toast.success("Email verified!");
     setStep("role");
   };
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
     if (!role) {
       toast.error("Please select your role.");
       return;
     }
+    localStorage.setItem("myrent_role", role);
+    await supabase.auth.updateUser({ data: { role } });
     toast.success(`Welcome to MYRENT!`, { description: `Signed in as ${role}` });
     navigate(role === "Landlord" ? "/list-property" : "/listings");
   };
@@ -76,28 +113,27 @@ export default function Login() {
 
           <div className="bg-white border border-border p-6 shadow-sm" style={{ borderRadius: "2px" }}>
 
-            {/* Step: Phone */}
-            {step === "phone" && (
+            {/* Step: Email */}
+            {step === "email" && (
               <>
                 <h2 className="text-xl font-bold text-[#1A1208] mb-1" style={{ fontFamily: "'Playfair Display', serif" }}>
                   Sign In / Register
                 </h2>
                 <p className="text-sm text-muted-foreground mb-5">
-                  Enter your phone number to receive a one-time password.
+                  Enter your email to receive a one-time login code. No password needed.
                 </p>
                 <div className="mb-4">
                   <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">
-                    Phone Number
+                    Email Address
                   </label>
                   <div className="flex items-center border border-border focus-within:border-[#C4622D] transition-colors" style={{ borderRadius: "2px" }}>
-                    <span className="px-3 py-2.5 text-sm text-muted-foreground border-r border-border bg-muted">+977</span>
                     <div className="flex items-center flex-1 px-3">
-                      <Phone size={14} className="text-[#C4622D] mr-2 shrink-0" />
+                      <Mail size={14} className="text-[#C4622D] mr-2 shrink-0" />
                       <input
-                        type="tel"
-                        placeholder="98XXXXXXXX"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
+                        type="email"
+                        placeholder="you@example.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
                         className="flex-1 py-2.5 text-sm text-[#1A1208] bg-transparent outline-none"
                         onKeyDown={(e) => e.key === "Enter" && handleSendOTP()}
                       />
@@ -106,10 +142,11 @@ export default function Login() {
                 </div>
                 <button
                   onClick={handleSendOTP}
-                  className="w-full bg-[#C4622D] text-white font-bold py-3 text-sm hover:bg-[#a85226] transition-colors flex items-center justify-center gap-2 active:scale-95"
+                  disabled={sending}
+                  className="w-full bg-[#C4622D] text-white font-bold py-3 text-sm hover:bg-[#a85226] transition-colors flex items-center justify-center gap-2 active:scale-95 disabled:opacity-60"
                   style={{ borderRadius: "2px" }}
                 >
-                  Send OTP <ArrowRight size={16} />
+                  {sending ? <Loader2 size={16} className="animate-spin" /> : <>Send Code <ArrowRight size={16} /></>}
                 </button>
                 <p className="text-xs text-muted-foreground text-center mt-4">
                   By continuing, you agree to MYRENT's Terms of Use and Privacy Policy.
@@ -120,14 +157,14 @@ export default function Login() {
             {/* Step: OTP */}
             {step === "otp" && (
               <>
-                <button onClick={() => setStep("phone")} className="flex items-center gap-1 text-xs text-muted-foreground mb-4 hover:text-[#C4622D] transition-colors">
+                <button onClick={() => setStep("email")} className="flex items-center gap-1 text-xs text-muted-foreground mb-4 hover:text-[#C4622D] transition-colors">
                   <ChevronLeft size={14} /> Back
                 </button>
                 <h2 className="text-xl font-bold text-[#1A1208] mb-1" style={{ fontFamily: "'Playfair Display', serif" }}>
-                  Enter OTP
+                  Enter Code
                 </h2>
                 <p className="text-sm text-muted-foreground mb-5">
-                  We sent a 6-digit code to <strong>+977-{phone}</strong>
+                  We emailed a 6-digit code to <strong>{email}</strong>. It expires in a few minutes — check spam if you don't see it.
                 </p>
                 <div className="flex gap-2 mb-5 justify-center">
                   {otp.map((digit, i) => (
@@ -146,16 +183,18 @@ export default function Login() {
                 </div>
                 <button
                   onClick={handleVerifyOTP}
-                  className="w-full bg-[#C4622D] text-white font-bold py-3 text-sm hover:bg-[#a85226] transition-colors flex items-center justify-center gap-2"
+                  disabled={verifying}
+                  className="w-full bg-[#C4622D] text-white font-bold py-3 text-sm hover:bg-[#a85226] transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
                   style={{ borderRadius: "2px" }}
                 >
-                  Verify OTP <ShieldCheck size={16} />
+                  {verifying ? <Loader2 size={16} className="animate-spin" /> : <>Verify Code <ShieldCheck size={16} /></>}
                 </button>
                 <button
-                  onClick={() => toast.info("OTP resent!", { description: "A new code has been sent." })}
-                  className="w-full mt-3 text-sm text-muted-foreground hover:text-[#C4622D] transition-colors"
+                  onClick={handleSendOTP}
+                  disabled={sending}
+                  className="w-full mt-3 text-sm text-muted-foreground hover:text-[#C4622D] transition-colors disabled:opacity-60"
                 >
-                  Didn't receive it? Resend OTP
+                  Didn't receive it? Resend code
                 </button>
               </>
             )}
@@ -199,7 +238,7 @@ export default function Login() {
           {/* Trust note */}
           <div className="flex items-center justify-center gap-2 mt-4 text-xs text-muted-foreground">
             <ShieldCheck size={13} className="text-[#7A8C6E]" />
-            <span>Your phone number is only used for OTP verification</span>
+            <span>Your email is only used for login verification</span>
           </div>
         </div>
       </div>
