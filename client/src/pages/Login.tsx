@@ -35,7 +35,10 @@ export default function Login() {
     setSending(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: cleanEmail,
-      options: { shouldCreateUser: true },
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: window.location.origin,
+      },
     });
     setSending(false);
     if (error) {
