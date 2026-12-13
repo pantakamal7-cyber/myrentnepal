@@ -2,7 +2,7 @@
  * MYRENT Login Page – Email OTP verification (Supabase Auth)
  * "Nepali Terracotta & Ink" Design
  *
- * Sends a real 6-digit code via supabase.auth.signInWithOtp and
+ * Sends a real 8-digit code via supabase.auth.signInWithOtp and
  * verifies it with supabase.auth.verifyOtp. The Supabase email
  * template must include {{ .Token }} for the code to appear in
  * the email (Authentication → Email Templates → Magic Link).
@@ -21,7 +21,7 @@ export default function Login() {
   const [, navigate] = useLocation();
   const [step, setStep] = useState<LoginStep>("email");
   const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [otp, setOtp] = useState(["", "", "", "", "", "", "", ""]);
   const [role, setRole] = useState<"Tenant" | "Landlord" | "">("");
   const [sending, setSending] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -47,15 +47,15 @@ export default function Login() {
     }
     setEmail(cleanEmail);
     toast.success("Code sent!", {
-      description: `A 6-digit code has been emailed to ${cleanEmail}. Check your inbox and spam folder.`,
+      description: `An 8-digit code has been emailed to ${cleanEmail}. Check your inbox and spam folder.`,
     });
     setStep("otp");
   };
 
   const handleVerifyOTP = async () => {
     const code = otp.join("");
-    if (code.length < 6) {
-      toast.error("Please enter the complete 6-digit code.");
+    if (code.length < 8) {
+      toast.error("Please enter the complete 8-digit code.");
       return;
     }
     setVerifying(true);
@@ -87,11 +87,20 @@ export default function Login() {
   };
 
   const handleOtpChange = (i: number, val: string) => {
-    if (val.length > 1) return;
+    const digits = val.replace(/\D/g, "");
+    if (digits.length > 1) {
+      const next = [...otp];
+      digits.slice(0, 8 - i).split("").forEach((d, k) => { next[i + k] = d; });
+      setOtp(next);
+      const focusIdx = Math.min(i + digits.length, 7);
+      document.getElementById(`otp-${focusIdx}`)?.focus();
+      return;
+    }
+    val = digits;
     const next = [...otp];
     next[i] = val;
     setOtp(next);
-    if (val && i < 5) {
+    if (val && i < 7) {
       const el = document.getElementById(`otp-${i + 1}`);
       el?.focus();
     }
@@ -167,7 +176,7 @@ export default function Login() {
                   Enter Code
                 </h2>
                 <p className="text-sm text-muted-foreground mb-5">
-                  We emailed a 6-digit code to <strong>{email}</strong>. It expires in a few minutes — check spam if you don't see it.
+                  We emailed an 8-digit code to <strong>{email}</strong>. It expires in a few minutes — check spam if you don't see it.
                 </p>
                 <div className="flex gap-2 mb-5 justify-center">
                   {otp.map((digit, i) => (
@@ -179,7 +188,7 @@ export default function Login() {
                       maxLength={1}
                       value={digit}
                       onChange={(e) => handleOtpChange(i, e.target.value)}
-                      className="w-10 h-12 text-center text-lg font-bold border border-border text-[#1A1208] bg-[#F5EFE0] outline-none focus:border-[#C4622D] transition-colors"
+                      className="w-9 h-12 text-center text-lg font-bold border border-border text-[#1A1208] bg-[#F5EFE0] outline-none focus:border-[#C4622D] transition-colors"
                       style={{ borderRadius: "2px" }}
                     />
                   ))}
