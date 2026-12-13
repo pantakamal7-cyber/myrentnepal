@@ -4,7 +4,7 @@
  * Fully Crash-Protected for Real Database Syncing
  */
 import { Link } from "wouter";
-import { MapPin, Eye, Clock, ShieldCheck, AlertTriangle, Bike, Car, Droplets, Zap } from "lucide-react";
+import { MapPin, Eye, Clock, ShieldCheck, AlertTriangle, Bike, Car, Droplets, Zap, ImageOff } from "lucide-react";
 import { formatNPR, getDaysUntilExpiry } from "@/lib/data";
 
 interface PropertyCardProps {
@@ -16,7 +16,7 @@ export default function PropertyCard({ property: listing, index = 0 }: PropertyC
   // Safe default fallback checks to prevent system-crashing runtime failures
   const expiryDate = listing?.expiry_date || listing?.expiry || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   const dateListed = listing?.date_listed || listing?.created_at || new Date().toISOString();
-  const imageArray = Array.isArray(listing?.images) && listing.images.length > 0 ? listing.images : ["https://placehold.co"];
+  const imageArray = Array.isArray(listing?.images) ? listing.images.filter(Boolean) : [];
   
   // Safe handling for string splits
   const wardString = listing?.ward ? String(listing.ward).split(",")[0] : "Ward -";
@@ -41,12 +41,21 @@ export default function PropertyCard({ property: listing, index = 0 }: PropertyC
       <div className={`property-card animate-fade-in-up ${staggerClass} group`}>
         {/* Image Display */}
         <div className="relative overflow-hidden" style={{ aspectRatio: "16/10" }}>
-          <img
-            src={imageArray[0]}
-            alt={title}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            loading="lazy"
-          />
+          {imageArray.length > 0 ? (
+            <img
+              src={imageArray[0]}
+              alt={title}
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              loading="lazy"
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-[#F5EFE0] text-muted-foreground">
+              <ImageOff size={28} className="text-[#C4622D]/60" />
+              <span className="text-xs font-semibold uppercase tracking-wider" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+                No photo yet
+              </span>
+            </div>
+          )}
           {/* Badges overlay */}
           <div className="absolute top-2 left-2 flex flex-col gap-1">
             {(listing?.is_verified === true || listing?.is_verified === "TRUE") && (

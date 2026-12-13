@@ -9,9 +9,6 @@ import { useEffect, useState } from "react";
 import { supabase } from "../supabaseClient";
 import { MOCK_LISTINGS, PROPERTY_TYPES, type Listing, type PropertyType } from "./data";
 
-const DEFAULT_IMAGE =
-  "https://d2xsxph8kpxj0f.cloudfront.net/310519663755386170/8e4NgY2DZA8BzBnmerH6zW/property_flat-k9RdXoL8964gtbQwCfzx7N.webp";
-
 function toStringArray(value: unknown): string[] {
   if (Array.isArray(value)) return value.map(String).filter(Boolean);
   if (typeof value === "string" && value.trim()) {
@@ -61,7 +58,9 @@ export function mapRowToListing(row: Record<string, unknown>): Listing {
     ward: (row.ward as string) || "",
     exact_address: (row.exact_address as string) || (row.location as string) || "Kathmandu",
     amenities: toStringArray(row.amenities),
-    images: images.length > 0 ? images : [DEFAULT_IMAGE],
+    // No AI/stock fallback photo: listings without real photos get an
+    // honest "No photo yet" placeholder in the UI instead.
+    images,
     date_listed: dateListed,
     expiry_date: expiry,
     availability_status:

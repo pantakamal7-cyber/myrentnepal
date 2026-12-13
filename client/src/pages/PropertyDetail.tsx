@@ -9,7 +9,7 @@ import {
   MapPin, Phone, MessageCircle, Flag, ShieldCheck, Ban, Clock,
   Droplets, Bike, Car, Zap, Eye, ChevronLeft, ChevronRight,
   AlertTriangle, CheckCircle2, XCircle, Share2, Heart, Home,
-  Bed, Bath, Maximize2, Calendar
+  Bed, Bath, Maximize2, Calendar, ImageOff
 } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
@@ -149,11 +149,23 @@ export default function PropertyDetail() {
 
               {/* Photo Gallery */}
               <div className="relative overflow-hidden bg-[#1A1208]" style={{ borderRadius: "2px", aspectRatio: "16/9" }}>
-                <img
-                  src={listing.images[currentImg]}
-                  alt={listing.title}
-                  className="w-full h-full object-cover transition-opacity duration-300"
-                />
+                {listing.images.length > 0 ? (
+                  <img
+                    src={listing.images[currentImg]}
+                    alt={listing.title}
+                    className="w-full h-full object-cover transition-opacity duration-300"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-[#F5EFE0] text-muted-foreground">
+                    <ImageOff size={44} className="text-[#C4622D]/60" />
+                    <span className="text-sm font-semibold uppercase tracking-wider" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+                      No photo yet
+                    </span>
+                    <span className="text-xs" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+                      The landlord has not added photos of this property.
+                    </span>
+                  </div>
+                )}
                 {/* Badges */}
                 <div className="absolute top-3 left-3 flex flex-col gap-1.5">
                   {listing.is_verified && (
@@ -195,9 +207,11 @@ export default function PropertyDetail() {
                   </>
                 )}
                 {/* Image counter */}
-                <div className="absolute bottom-3 right-3 text-white text-xs px-2 py-1" style={{ background: "rgba(26,18,8,0.6)", backdropFilter: "blur(4px)" }}>
-                  {currentImg + 1} / {listing.images.length}
-                </div>
+                {listing.images.length > 0 && (
+                  <div className="absolute bottom-3 right-3 text-white text-xs px-2 py-1" style={{ background: "rgba(26,18,8,0.6)", backdropFilter: "blur(4px)" }}>
+                    {currentImg + 1} / {listing.images.length}
+                  </div>
+                )}
                 {/* View count */}
                 <div className="absolute bottom-3 left-3 flex items-center gap-1 text-white text-xs" style={{ background: "rgba(26,18,8,0.6)", backdropFilter: "blur(4px)", padding: "3px 8px" }}>
                   <Eye size={11} /> {listing.view_count} views
