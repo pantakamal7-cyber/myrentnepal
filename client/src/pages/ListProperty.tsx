@@ -70,7 +70,7 @@ export default function ListProperty() {
       // "Listing" table setup SQL (myrentnepal-supabase-sql.md).
       const fullRow = {
         title: form.title,
-        price: Number(form.price),
+        price_npr: Number(form.price),
         is_verified: false,
         landlord_name: form.full_name,
         landlord_phone: form.phone,
@@ -100,9 +100,11 @@ export default function ListProperty() {
       const missingColumn =
         error && (error.code === "PGRST204" || error.code === "42703" || /column/i.test(error.message));
       if (missingColumn) {
-        const retry = await supabase
-          .from("Listing")
-          .insert([{ title: form.title, price: Number(form.price), is_verified: false }]);
+        // Retry with only the columns confirmed present in the live
+        // table (checked 2026-12-13), so the submission still saves
+        // nearly everything even before the setup SQL is run.
+        const { landlord_email, security_deposit, doc_type, ...safeRow } = fullRow;
+        const retry = await supabase.from("Listing").insert([safeRow]);
         error = retry.error;
         if (!error) {
           toast.warning("Listing saved with basic details only", {
