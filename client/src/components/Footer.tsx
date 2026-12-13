@@ -104,11 +104,11 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <Phone size={11} />
-                <span>+977-01-MYRENT</span>
+                <a href="tel:9717730412" className="hover:text-[#C4622D] transition-colors">Enquiries: 9717730412</a>
               </div>
               <div className="flex items-center gap-2">
                 <Mail size={11} />
-                <span>hello@myrent.com.np</span>
+                <a href="mailto:myrentnepal@gmail.com" className="hover:text-[#C4622D] transition-colors">myrentnepal@gmail.com</a>
               </div>
             </div>
           </div>
