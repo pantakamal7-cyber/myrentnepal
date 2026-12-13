@@ -17,6 +17,7 @@ import Footer from "@/components/Footer";
 import PropertyCard from "@/components/PropertyCard";
 import { formatNPR, getDaysUntilExpiry, type Listing } from "@/lib/data";
 import { fetchListingById, useListings } from "@/lib/listings";
+import { submitReport } from "@/lib/reports";
 import { MapView } from "@/components/Map";
 
 export default function PropertyDetail() {
@@ -25,6 +26,9 @@ export default function PropertyDetail() {
   const [currentImg, setCurrentImg] = useState(0);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState("");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportPhone, setReportPhone] = useState("");
+  const [reportSubmitting, setReportSubmitting] = useState(false);
   const [reportSubmitted, setReportSubmitted] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -105,9 +109,25 @@ export default function PropertyDetail() {
     toast.info("Opening Viber...", { description: `Calling ${listing.landlord_phone}` });
   };
 
-  const handleReport = () => {
+  const handleReport = async () => {
     if (!reportReason) {
       toast.error("Please select a reason for reporting.");
+      return;
+    }
+    setReportSubmitting(true);
+    const error = await submitReport({
+      property_id: listing.property_id,
+      listing_title: listing.title,
+      reason: reportReason,
+      details: reportDetails.trim() || null,
+      reporter_phone: reportPhone.trim() || null,
+    });
+    setReportSubmitting(false);
+    if (error) {
+      toast.error("Report could not be saved", {
+        description:
+          "Please try again in a few minutes. If it keeps failing, contact MYRENT directly so we can still review this listing.",
+      });
       return;
     }
     setReportSubmitted(true);
@@ -610,6 +630,22 @@ export default function PropertyDetail() {
                     </label>
                   ))}
                 </div>
+                <textarea
+                  value={reportDetails}
+                  onChange={(e) => setReportDetails(e.target.value)}
+                  placeholder="Anything else we should know? (optional)"
+                  rows={3}
+                  className="w-full p-2.5 text-sm bg-white border border-border outline-none focus:border-[#C4622D] mb-3"
+                  style={{ borderRadius: "2px" }}
+                />
+                <input
+                  type="tel"
+                  value={reportPhone}
+                  onChange={(e) => setReportPhone(e.target.value)}
+                  placeholder="Your phone number (optional, for follow-up)"
+                  className="w-full p-2.5 text-sm bg-white border border-border outline-none focus:border-[#C4622D] mb-5"
+                  style={{ borderRadius: "2px" }}
+                />
                 <div className="flex gap-3">
                   <button
                     onClick={() => setReportOpen(false)}
@@ -620,10 +656,11 @@ export default function PropertyDetail() {
                   </button>
                   <button
                     onClick={handleReport}
-                    className="flex-1 py-2.5 text-sm bg-red-600 text-white font-semibold hover:bg-red-700 transition-colors"
+                    disabled={reportSubmitting}
+                    className="flex-1 py-2.5 text-sm bg-red-600 text-white font-semibold hover:bg-red-700 transition-colors disabled:opacity-60"
                     style={{ borderRadius: "2px" }}
                   >
-                    Submit Report
+                    {reportSubmitting ? "Submitting…" : "Submit Report"}
                   </button>
                 </div>
               </>
