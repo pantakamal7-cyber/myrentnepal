@@ -31,6 +31,7 @@ export default function ListProperty() {
     title: "",
     property_type: "",
     location: "",
+    ward: "",
     exact_address: "",
     price: "",
     deposit: "",
@@ -68,9 +69,20 @@ export default function ListProperty() {
     try {
       // Send every field the form collects. Column names match the
       // "Listing" table setup SQL (myrentnepal-supabase-sql.md).
+      const today = new Date();
+      const expiry = new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000);
       const fullRow = {
+        // NOT NULL columns with no database default (verified against
+        // the live table 2026-12-13): property_id, landlord_id,
+        // security_deposit_npr, ward, date_listed, expiry_date.
+        property_id: crypto.randomUUID(),
+        landlord_id: crypto.randomUUID(),
         title: form.title,
         price_npr: Number(form.price),
+        security_deposit_npr: form.deposit ? Number(form.deposit) : 0,
+        ward: form.ward || "—",
+        date_listed: today.toISOString().slice(0, 10),
+        expiry_date: expiry.toISOString().slice(0, 10),
         is_verified: false,
         landlord_name: form.full_name,
         landlord_phone: form.phone,
@@ -325,6 +337,19 @@ export default function ListProperty() {
                     placeholder="e.g. Bright 2BHK Flat in New Baneshwor"
                     value={form.title}
                     onChange={(e) => update("title", e.target.value)}
+                    className="w-full px-3 py-2.5 text-sm border border-border bg-[#F5EFE0] text-[#1A1208] outline-none focus:border-[#C4622D] transition-colors"
+                    style={{ borderRadius: "2px" }}
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">
+                    Ward *
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Ward 10"
+                    value={form.ward}
+                    onChange={(e) => update("ward", e.target.value)}
                     className="w-full px-3 py-2.5 text-sm border border-border bg-[#F5EFE0] text-[#1A1208] outline-none focus:border-[#C4622D] transition-colors"
                     style={{ borderRadius: "2px" }}
                   />

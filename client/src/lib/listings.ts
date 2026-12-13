@@ -108,7 +108,7 @@ export async function fetchListingById(id: string): Promise<Listing | null> {
     const { data, error } = await supabase
       .from("Listing")
       .select("*")
-      .eq("id", id)
+      .eq("property_id", id)
       .eq("is_verified", true)
       .maybeSingle();
     if (error || !data) return null;
