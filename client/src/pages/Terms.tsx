@@ -19,7 +19,7 @@ export default function Terms() {
 
           <section className="bg-white p-6 border border-border" style={{ borderRadius: "2px" }}>
             <h2 className="font-bold text-lg mb-2 text-[#1A1208]">2. Listing Validation & Deletion</h2>
-            <p>To preserve data accuracy for tenants across Kathmandu, all uploaded listings remain live for a maximum period of <strong>14 days</strong>. Upon expiration, property owners will receive an verification SMS prompting them to confirm if the room remains available or has been rented out.</p>
+            <p>To preserve data accuracy for tenants across Kathmandu, all uploaded listings remain live for a maximum period of <strong>14 days</strong>. Upon expiration, the listing is hidden from public search; owners may contact MYRENT to extend a listing that remains available.</p>
           </section>
 
           <section className="bg-white p-6 border border-border" style={{ borderRadius: "2px" }}>

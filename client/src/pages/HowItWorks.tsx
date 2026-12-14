@@ -127,7 +127,7 @@ export default function HowItWorks() {
                   color: "#7A8C6E",
                   icon: Clock,
                   title: "14-Day Listing Expiry",
-                  detail: "To prevent the 'ghost listing' problem where rented rooms stay online forever, every listing automatically expires and is hidden from public search after 14 days. The landlord receives an SMS/notification with a 1-click 'Still Available' re-verification button. If they don't click it, the listing is hidden. This keeps the platform fresh and accurate.",
+                  detail: "To prevent the 'ghost listing' problem where rented rooms stay online forever, every listing automatically expires and is hidden from public search after 14 days. If the room is still available, the landlord can contact MYRENT to extend the listing. This keeps the platform fresh and accurate.",
                   badge: "Auto-Hidden After 14 Days",
                 },
                 {

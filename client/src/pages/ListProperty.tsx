@@ -22,6 +22,7 @@ export default function ListProperty() {
   const [, navigate] = useLocation();
   const [step, setStep] = useState<Step>(1);
   const [authChecked, setAuthChecked] = useState(false);
+  const [docFile, setDocFile] = useState<File | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState("");
 
@@ -92,6 +93,29 @@ export default function ListProperty() {
       toast.error("You must confirm the broker-free pledge to list on MYRENT.");
       return;
     }
+    if (!form.doc_type) {
+      toast.error("Please select a verification document type.");
+      return;
+    }
+
+    // Upload the verification document to private storage if provided.
+    // If storage is not set up yet, the listing still saves and the
+    // landlord is told plainly that MYRENT will collect the document.
+    let documentPath: string | null = null;
+    let docUploadFailed = false;
+    if (docFile && userId) {
+      const safeName = docFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = `${userId}/${Date.now()}-${safeName}`;
+      const { error: uploadError } = await supabase.storage
+        .from("verification-docs")
+        .upload(path, docFile);
+      if (uploadError) {
+        console.error("Document upload failed:", uploadError.message);
+        docUploadFailed = true;
+      } else {
+        documentPath = path;
+      }
+    }
 
     try {
       // Send every field the form collects. Column names match the
@@ -128,6 +152,7 @@ export default function ListProperty() {
         electricity_submeter: form.submeter,
         amenities: form.amenities,
         doc_type: form.doc_type,
+        document_path: documentPath,
         is_broker_free: form.broker_confirmed,
       };
 
@@ -142,7 +167,7 @@ export default function ListProperty() {
         // Retry with only the columns confirmed present in the live
         // table (checked 2026-12-13), so the submission still saves
         // nearly everything even before the setup SQL is run.
-        const { landlord_email, security_deposit, doc_type, ...safeRow } = fullRow;
+        const { landlord_email, security_deposit, doc_type, document_path, ...safeRow } = fullRow;
         const retry = await supabase.from("Listing").insert([safeRow]);
         error = retry.error;
         if (!error) {
@@ -161,9 +186,17 @@ export default function ListProperty() {
 
       // 2. Transition user to the success screen
       setSubmitted(true);
-      toast.success("Listing submitted for verification!", {
-        description: "Our team will review your documents within 24-48 hours.",
-      });
+      if (documentPath) {
+        toast.success("Listing submitted for verification!", {
+          description: "Your document was uploaded. Our team will review it within 24-48 hours.",
+        });
+      } else {
+        toast.warning("Listing submitted — document still needed", {
+          description: docUploadFailed
+            ? "Your document could not be uploaded. MYRENT will contact you to collect it before your listing goes live."
+            : "MYRENT will contact you to collect your verification document before your listing goes live.",
+        });
+      }
 
     } catch (err) {
       console.error("Form Crash Protection:", err);
@@ -210,7 +243,7 @@ export default function ListProperty() {
               </div>
               <div className="flex items-center gap-2 text-sm">
                 <Clock size={14} className="text-amber-600" />
-                <span>Listing auto-expires after <strong>14 days</strong> — you'll receive an SMS to re-confirm availability</span>
+                <span>Listing auto-expires after <strong>14 days</strong> — contact MYRENT to extend it if still available</span>
               </div>
               <div className="flex items-center gap-2 text-sm">
                 <Ban size={14} className="text-[#C4622D]" />
@@ -649,16 +682,25 @@ export default function ListProperty() {
                   ))}
                 </div>
                 {form.doc_type && (
-                  <div className="border-2 border-dashed border-border p-5 text-center hover:border-[#C4622D] transition-colors cursor-pointer" style={{ borderRadius: "2px" }}>
+                  <div className="border-2 border-dashed border-border p-5 text-center hover:border-[#C4622D] transition-colors" style={{ borderRadius: "2px" }}>
                     <Upload size={22} className="text-muted-foreground mx-auto mb-2" />
-                    <p className="text-sm text-muted-foreground">Upload your document</p>
-                    <button
-                      onClick={() => toast.info("Document upload ready", { description: "Please attach your verification document." })}
-                      className="mt-2 text-xs text-[#C4622D] border border-[#C4622D] px-4 py-1.5 hover:bg-[#C4622D] hover:text-white transition-colors"
-                      style={{ borderRadius: "2px" }}
-                    >
-                      Attach File
-                    </button>
+                    <p className="text-sm text-muted-foreground">
+                      {docFile ? docFile.name : "Upload your document (photo or PDF, private — only MYRENT can see it)"}
+                    </p>
+                    <label className="inline-block mt-2 text-xs text-[#C4622D] border border-[#C4622D] px-4 py-1.5 hover:bg-[#C4622D] hover:text-white transition-colors cursor-pointer" style={{ borderRadius: "2px" }}>
+                      {docFile ? "Change File" : "Attach File"}
+                      <input
+                        type="file"
+                        accept="image/*,.pdf"
+                        className="hidden"
+                        onChange={(e) => setDocFile(e.target.files?.[0] ?? null)}
+                      />
+                    </label>
+                    {!docFile && (
+                      <p className="text-xs text-muted-foreground mt-2">
+                        No file handy? You can still submit — MYRENT will contact you to collect it before your listing goes live.
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
@@ -669,7 +711,7 @@ export default function ListProperty() {
                 <div>
                   <p className="text-sm font-semibold text-amber-800">14-Day Auto-Expiry (Rule B)</p>
                   <p className="text-xs text-amber-700 mt-0.5">
-                    Your listing will automatically be hidden from search after 14 days. You'll receive an SMS asking you to click "Still Available" to re-activate it. This prevents ghost listings of already-rented properties.
+                    Your listing will automatically be hidden from search after 14 days. If it is still available, contact MYRENT on 9717730412 to extend it. This prevents ghost listings of already-rented properties.
                   </p>
                 </div>
               </div>

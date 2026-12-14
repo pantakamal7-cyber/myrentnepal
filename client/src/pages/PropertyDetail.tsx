@@ -32,6 +32,23 @@ export default function PropertyDetail() {
   const [reportSubmitted, setReportSubmitted] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  // Saved listings persist on this device (localStorage).
+  useEffect(() => {
+    try {
+      const ids: string[] = JSON.parse(localStorage.getItem("myrent_saved_ids") || "[]");
+      setSaved(ids.includes(id));
+    } catch { /* ignore */ }
+  }, [id]);
+
+  const toggleSaved = () => {
+    let ids: string[] = [];
+    try { ids = JSON.parse(localStorage.getItem("myrent_saved_ids") || "[]"); } catch { ids = []; }
+    const next = saved ? ids.filter((x) => x !== id) : [...new Set([...ids, id])];
+    localStorage.setItem("myrent_saved_ids", JSON.stringify(next));
+    setSaved(!saved);
+    toast.success(saved ? "Removed from saved" : "Saved on this device");
+  };
+
   const { listings, loading: listingsLoading } = useListings();
   const [fetched, setFetched] = useState<Listing | null>(null);
   const [fetchDone, setFetchDone] = useState(false);
@@ -473,7 +490,7 @@ export default function PropertyDetail() {
                     style={{ borderRadius: "2px" }}
                   >
                     <MessageCircle size={18} />
-                    WhatsApp / Viber Chat
+                    WhatsApp Chat
                   </button>
                 </div>
 
@@ -493,7 +510,7 @@ export default function PropertyDetail() {
                 {/* Save & Share */}
                 <div className="flex gap-2 mt-4 pt-4 border-t border-border">
                   <button
-                    onClick={() => { setSaved(!saved); toast.success(saved ? "Removed from saved" : "Saved to your list"); }}
+                    onClick={toggleSaved}
                     className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm border transition-colors ${saved ? "bg-[#C4622D]/10 border-[#C4622D] text-[#C4622D]" : "border-border text-muted-foreground hover:border-[#C4622D] hover:text-[#C4622D]"}`}
                     style={{ borderRadius: "2px" }}
                   >

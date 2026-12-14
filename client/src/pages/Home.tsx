@@ -284,7 +284,7 @@ export default function Home() {
               {
                 step: "02",
                 title: "Verify & Trust",
-                desc: "Every landlord submits Citizenship, Lalpurja, or Ward Utilities Bill. Listings auto-expire after 14 days unless the landlord re-confirms availability.",
+                desc: "Every landlord provides Citizenship, Lalpurja, or Ward Utilities Bill for verification. Listings auto-expire after 14 days so rented rooms do not stay online.",
                 icon: ShieldCheck,
               },
               {
@@ -352,7 +352,7 @@ export default function Home() {
                 color: "#7A8C6E",
                 icon: Clock,
                 title: "14-Day Auto-Expiry",
-                desc: "Every listing automatically hides from search after 14 days unless the landlord clicks a 1-click 'Still Available' re-verification button sent via SMS.",
+                desc: "Every listing automatically hides from search after 14 days. Landlords can contact MYRENT to extend a listing that is still available.",
               },
               {
                 rule: "Rule C",

@@ -89,10 +89,12 @@ export function mapRowToListing(row: Record<string, unknown>): Listing {
  */
 export async function fetchVerifiedListings(): Promise<Listing[] | null> {
   try {
+    const today = new Date().toISOString().slice(0, 10);
     const { data, error } = await supabase
       .from("Listing")
       .select("*")
       .eq("is_verified", true)
+      .gte("expiry_date", today)
       .order("created_at", { ascending: false });
     if (error || !data || data.length === 0) return null;
     return data.map((row: Record<string, unknown>) => mapRowToListing(row));
@@ -104,11 +106,13 @@ export async function fetchVerifiedListings(): Promise<Listing[] | null> {
 /** Fetch one verified listing by its Supabase id. Returns null if not found/unreachable. */
 export async function fetchListingById(id: string): Promise<Listing | null> {
   try {
+    const today = new Date().toISOString().slice(0, 10);
     const { data, error } = await supabase
       .from("Listing")
       .select("*")
       .eq("property_id", id)
       .eq("is_verified", true)
+      .gte("expiry_date", today)
       .maybeSingle();
     if (error || !data) return null;
     return mapRowToListing(data as Record<string, unknown>);
