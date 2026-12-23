@@ -43,7 +43,7 @@ function chunk(type, data) {
   const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body));
   return Buffer.concat([len, body, crc]);
 }
-function png(size, maskable) {
+export function iconPng(size, maskable = false) {
   const raw = Buffer.alloc(size * (size * 3 + 1));
   let o = 0;
   for (let j = 0; j < size; j++) {
@@ -64,6 +64,7 @@ function png(size, maskable) {
   ]);
 }
 
+if (process.argv[1] && process.argv[1].endsWith("generate-icons.mjs")) {
 for (const [name, size, maskable] of [
   ["icon-192.png", 192, false],
   ["icon-512.png", 512, false],
@@ -71,6 +72,7 @@ for (const [name, size, maskable] of [
   ["apple-touch-icon.png", 180, false],
   ["favicon-32.png", 32, false],
 ]) {
-  writeFileSync(path.join(outDir, name), png(size, maskable));
+  writeFileSync(path.join(outDir, name), iconPng(size, maskable));
   console.log("wrote", name);
+}
 }
