@@ -7,3 +7,5 @@ dist/
 *.local
 .DS_Store
 client/public/icons/*.png
+
+!client/.env.production
