@@ -734,7 +734,7 @@ export default function ListProperty() {
                 <div>
                   <p className="text-sm font-semibold text-amber-800">14-Day Auto-Expiry (Rule B)</p>
                   <p className="text-xs text-amber-700 mt-0.5">
-                    Your listing will automatically be hidden from search after 14 days. If it is still available, contact MYRENT on 9717730412 to extend it. This prevents ghost listings of already-rented properties.
+                    Your listing will automatically be hidden from search after 14 days. If it is still available, contact MYRENT at myrentnepal@gmail.com to extend it. This prevents ghost listings of already-rented properties.
                   </p>
                 </div>
               </div>

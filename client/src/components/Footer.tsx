@@ -3,7 +3,7 @@
  * Fully Optimized with Native Router Trackers
  */
 import { Link } from "wouter";
-import { ShieldCheck, Phone, Mail, MapPin } from "lucide-react";
+import { ShieldCheck, Mail, MapPin } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -102,10 +102,6 @@ export default function Footer() {
               <div className="flex items-center gap-2">
                 <MapPin size={11} />
                 <span>Kathmandu, Nepal</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Phone size={11} />
-                <a href="tel:9717730412" className="hover:text-[#C4622D] transition-colors">Enquiries: 9717730412</a>
               </div>
               <div className="flex items-center gap-2">
                 <Mail size={11} />
