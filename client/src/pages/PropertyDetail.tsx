@@ -18,7 +18,6 @@ import PropertyCard from "@/components/PropertyCard";
 import { formatNPR, getDaysUntilExpiry, type Listing } from "@/lib/data";
 import { fetchListingById, useListings } from "@/lib/listings";
 import { submitReport } from "@/lib/reports";
-import { MapView } from "@/components/Map";
 
 export default function PropertyDetail() {
   const { id } = useParams<{ id: string }>();
@@ -119,7 +118,7 @@ export default function PropertyDetail() {
 
   const handleWhatsApp = () => {
     const msg = encodeURIComponent(`Hi, I found your listing on MYRENT: "${listing.title}" in ${listing.location}. Is it still available?`);
-    window.open(`https://wa.me/${listing.landlord_phone.replace(/[^0-9]/g, "")}?text=${msg}`, "_blank");
+    window.open(`https://wa.me/${listing.landlord_phone.replace(/[^0-9]/g, "")}?text=${msg}`, "_blank", "noopener,noreferrer");
   };
 
 
@@ -389,30 +388,11 @@ export default function PropertyDetail() {
                 </div>
               </div>
 
-              {/* Map */}
-              {listing.lat && listing.lng && (
-                <div>
-                  <h2 className="text-xl font-bold text-[#1A1208] mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>
-                    Location Map
-                  </h2>
-                  <div className="border border-border overflow-hidden" style={{ borderRadius: "2px", height: "280px" }}>
-                    <MapView
-                      onMapReady={(map) => {
-                        map.setCenter({ lat: listing.lat!, lng: listing.lng! });
-                        map.setZoom(15);
-                        new google.maps.Marker({
-                          position: { lat: listing.lat!, lng: listing.lng! },
-                          map,
-                          title: listing.title,
-                        });
-                      }}
-                    />
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
-                    <MapPin size={11} /> {listing.exact_address}
-                  </p>
-                </div>
-              )}
+              {/* Location (no third-party map script / exact pin) */}
+              <div>
+                <h2 className="text-xl font-bold text-[#1A1208] mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>Location</h2>
+                <p className="text-sm text-muted-foreground flex items-center gap-1"><MapPin size={11} /> {listing.location}{listing.ward ? `, Ward ${listing.ward}` : ""} — exact address is shared by the landlord when you contact them.</p>
+              </div>
 
               {/* Report Button (Rule C) */}
               <div className="border border-border bg-white p-4" style={{ borderRadius: "2px" }}>
@@ -667,7 +647,7 @@ export default function PropertyDetail() {
                   type="tel"
                   value={reportPhone}
                   onChange={(e) => setReportPhone(e.target.value)}
-                  placeholder="Your phone number (optional, for follow-up)"
+                  placeholder="Your phone number (optional, for follow-up)" maxLength={20}
                   className="w-full p-2.5 text-sm bg-white border border-border outline-none focus:border-[#C4622D] mb-5"
                   style={{ borderRadius: "2px" }}
                 />

@@ -1,1 +1,9 @@
+node_modules/
+client/dist/
+dist/
+.env
+.env.*
+!.env.example
+*.local
+.DS_Store
 client/public/icons/*.png

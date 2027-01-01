@@ -69,6 +69,7 @@ export default function ListProperty() {
     amenities: [] as string[],
     doc_type: "",
     broker_confirmed: false,
+    public_contact_consent: false,
   });
 
   const update = (field: string, value: unknown) =>
@@ -93,6 +94,11 @@ export default function ListProperty() {
       toast.error("You must confirm the broker-free pledge to list on MYRENT.");
       return;
     }
+    if (!form.public_contact_consent) { toast.error("Please confirm your phone number and area can be shown publicly on the verified listing."); return; }
+    if (!/^\+?[0-9]{9,15}$/.test(form.phone.replace(/[\s-]/g, ""))) { toast.error("Please enter a valid phone number."); return; }
+    if (form.title.trim().length < 5 || form.title.length > 120 || form.description.length > 3000) { toast.error("Please check the title (5-120 characters) and description (max 3000)."); return; }
+    const priceNum = Number(form.price);
+    if (!Number.isFinite(priceNum) || priceNum <= 0 || priceNum > 10000000) { toast.error("Please enter a valid monthly rent."); return; }
     if (!form.doc_type) {
       toast.error("Please select a verification document type.");
       return;
@@ -102,20 +108,27 @@ export default function ListProperty() {
     // If storage is not set up yet, the listing still saves and the
     // landlord is told plainly that MYRENT will collect the document.
     if (docFile) {
-      const okType = docFile.type.startsWith("image/") || docFile.type === "application/pdf";
-      if (!okType) { toast.error("Document must be a photo or PDF."); return; }
+      const allowed = ["image/jpeg","image/png","image/webp","image/heic","application/pdf"];
+      if (!allowed.includes(docFile.type)) { toast.error("Document must be a JPG, PNG, WebP, HEIC photo or PDF."); return; }
+      const head = new Uint8Array(await docFile.slice(0, 12).arrayBuffer());
+      const isPdf = head[0]===0x25&&head[1]===0x50&&head[2]===0x44&&head[3]===0x46;
+      const isJpeg = head[0]===0xff&&head[1]===0xd8;
+      const isPng = head[0]===0x89&&head[1]===0x50&&head[2]===0x4e&&head[3]===0x47;
+      const isWebp = String.fromCharCode(...head.slice(0,4))==="RIFF"&&String.fromCharCode(...head.slice(8,12))==="WEBP";
+      const isHeic = String.fromCharCode(...head.slice(4,8))==="ftyp";
+      if (!isPdf && !isJpeg && !isPng && !isWebp && !isHeic) { toast.error("That file does not look like a real photo or PDF."); return; }
       if (docFile.size > 10 * 1024 * 1024) { toast.error("Document must be under 10 MB."); return; }
     }
     let documentPath: string | null = null;
     let docUploadFailed = false;
     if (docFile && userId) {
-      const safeName = docFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const path = `${userId}/${Date.now()}-${safeName}`;
+      const ext = docFile.type === "application/pdf" ? "pdf" : docFile.type.split("/")[1] || "img";
+      const path = `${userId}/${crypto.randomUUID()}.${ext}`;
       const { error: uploadError } = await supabase.storage
         .from("verification-docs")
-        .upload(path, docFile);
+        .upload(path, docFile, { upsert: false, contentType: docFile.type });
       if (uploadError) {
-        console.error("Document upload failed:", uploadError.message);
+        console.error("Document upload failed");
         docUploadFailed = true;
       } else {
         documentPath = path;
@@ -184,8 +197,8 @@ export default function ListProperty() {
       }
 
       if (error) {
-        console.error("Supabase Database Error:", error.message);
-        toast.error("Database submission failed: " + error.message);
+        console.error("Listing submission failed");
+        toast.error("Listing could not be saved. Please try again, or contact MYRENT if it keeps failing.");
         return;
       }
 
@@ -204,7 +217,7 @@ export default function ListProperty() {
       }
 
     } catch (err) {
-      console.error("Form Crash Protection:", err);
+      console.error("Listing submission failed");
       toast.error("An unexpected error occurred during submission.");
     }
   };
@@ -696,11 +709,11 @@ export default function ListProperty() {
                       {docFile ? "Change File" : "Attach File"}
                       <input
                         type="file"
-                        accept="image/*,.pdf"
+                        accept="image/jpeg,image/png,image/webp,image/heic,.pdf"
                         className="hidden"
                         onChange={(e) => {
                           const f = e.target.files?.[0] ?? null;
-                          if (f && !(f.type.startsWith("image/") || f.type === "application/pdf")) { toast.error("Document must be a photo or PDF."); e.target.value = ""; return; }
+                          if (f && !["image/jpeg","image/png","image/webp","image/heic","application/pdf"].includes(f.type)) { toast.error("Document must be a photo or PDF."); e.target.value = ""; return; }
                           if (f && f.size > 10 * 1024 * 1024) { toast.error("Document must be under 10 MB."); e.target.value = ""; return; }
                           setDocFile(f);
                         }}
@@ -756,6 +769,11 @@ export default function ListProperty() {
                   </div>
                 </div>
               </div>
+
+              <label className="flex items-start gap-3 p-4 border border-border cursor-pointer text-sm" style={{ borderRadius: "2px" }}>
+                <input type="checkbox" checked={form.public_contact_consent} onChange={(e) => update("public_contact_consent", e.target.checked)} className="mt-1" />
+                <span>I agree MYRENT may show my <strong>name, phone/WhatsApp number and property area/ward</strong> publicly on my verified listing so tenants can contact me directly. My verification document and email stay private.</span>
+              </label>
 
               {/* Summary */}
               <div className="bg-white border border-border p-5" style={{ borderRadius: "2px" }}>

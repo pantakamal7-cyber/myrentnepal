@@ -7,7 +7,7 @@
  * template must include {{ .Token }} for the code to appear in
  * the email (Authentication → Email Templates → Magic Link).
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { Mail, ShieldCheck, ArrowRight, ChevronLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +24,20 @@ export default function Login() {
   const [otp, setOtp] = useState(["", "", "", "", "", "", "", ""]);
   const [role, setRole] = useState<"Tenant" | "Landlord" | "">("");
   const [sending, setSending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const turnstileRef = useRef<HTMLDivElement>(null);
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
+  useEffect(() => { if (!cooldown) return; const t = setInterval(() => setCooldown(c => Math.max(0, c - 1)), 1000); return () => clearInterval(t); }, [cooldown]);
+  useEffect(() => {
+    if (!turnstileSiteKey || step !== "email") return;
+    const w = window as unknown as { turnstile?: { render: (el: HTMLElement, opts: object) => void } };
+    const render = () => { if (turnstileRef.current && w.turnstile) w.turnstile.render(turnstileRef.current, { sitekey: turnstileSiteKey, callback: (t: string) => setCaptchaToken(t), "expired-callback": () => setCaptchaToken("") }); };
+    if (w.turnstile) { render(); return; }
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true; script.onload = render; document.head.appendChild(script);
+  }, [turnstileSiteKey, step]);
   const [verifying, setVerifying] = useState(false);
 
   const handleSendOTP = async () => {
@@ -32,19 +46,24 @@ export default function Login() {
       toast.error("Please enter a valid email address.");
       return;
     }
+    if (cooldown > 0) { toast.error(`Please wait ${cooldown}s before requesting another code.`); return; }
+    if (turnstileSiteKey && !captchaToken) { toast.error("Please complete the security check first."); return; }
     setSending(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: cleanEmail,
       options: {
         shouldCreateUser: true,
         emailRedirectTo: window.location.origin,
+        ...(captchaToken ? { captchaToken } : {}),
       },
     });
+    setCaptchaToken("");
     setSending(false);
     if (error) {
-      toast.error("Could not send the code", { description: error.message });
+      toast.error("Could not send the code", { description: "Please wait a minute and try again. If it keeps failing, contact MYRENT." });
       return;
     }
+    setCooldown(60);
     setEmail(cleanEmail);
     toast.success("Code sent!", {
       description: `An 8-digit code has been emailed to ${cleanEmail}. Check your inbox and spam folder.`,
@@ -142,7 +161,7 @@ export default function Login() {
                     <div className="flex items-center flex-1 px-3">
                       <Mail size={14} className="text-[#C4622D] mr-2 shrink-0" />
                       <input
-                        type="email"
+                        type="email" autoComplete="email" maxLength={254}
                         placeholder="you@example.com"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -152,13 +171,14 @@ export default function Login() {
                     </div>
                   </div>
                 </div>
+                {turnstileSiteKey && <div ref={turnstileRef} className="mb-4 flex justify-center" />}
                 <button
                   onClick={handleSendOTP}
-                  disabled={sending}
+                  disabled={sending || cooldown > 0}
                   className="w-full bg-[#C4622D] text-white font-bold py-3 text-sm hover:bg-[#a85226] transition-colors flex items-center justify-center gap-2 active:scale-95 disabled:opacity-60"
                   style={{ borderRadius: "2px" }}
                 >
-                  {sending ? <Loader2 size={16} className="animate-spin" /> : <>Send Code <ArrowRight size={16} /></>}
+                  {sending ? <Loader2 size={16} className="animate-spin" /> : cooldown > 0 ? `Wait ${cooldown}s` : <>Send Code <ArrowRight size={16} /></>}
                 </button>
                 <p className="text-xs text-muted-foreground text-center mt-4">
                   By continuing, you agree to MYRENT's Terms of Use and Privacy Policy.
@@ -184,7 +204,7 @@ export default function Login() {
                       key={i}
                       id={`otp-${i}`}
                       type="text"
-                      inputMode="numeric"
+                      inputMode="numeric" autoComplete="one-time-code"
                       maxLength={1}
                       value={digit}
                       onChange={(e) => handleOtpChange(i, e.target.value)}
@@ -203,10 +223,10 @@ export default function Login() {
                 </button>
                 <button
                   onClick={handleSendOTP}
-                  disabled={sending}
+                  disabled={sending || cooldown > 0}
                   className="w-full mt-3 text-sm text-muted-foreground hover:text-[#C4622D] transition-colors disabled:opacity-60"
                 >
-                  Didn't receive it? Resend code
+                  {cooldown > 0 ? `Resend code in ${cooldown}s` : "Didn't receive it? Resend code"}
                 </button>
               </>
             )}

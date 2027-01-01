@@ -43,13 +43,22 @@ export function mapRowToListing(row: Record<string, unknown>): Listing {
   const propertyType: PropertyType = (PROPERTY_TYPES as string[]).includes(rawType)
     ? (rawType as PropertyType)
     : "Flat";
-  const images = toStringArray(row.images ?? row.image_url ?? row.image);
+  const images = toStringArray(row.images ?? row.image_url ?? row.image).filter((u) => {
+    try {
+      const url = new URL(u, window.location.origin);
+      return url.protocol === "https:" && (
+        url.origin === window.location.origin ||
+        url.hostname === "d2xsxph8kpxj0f.cloudfront.net" ||
+        url.hostname.endsWith(".supabase.co")
+      );
+    } catch { return false; }
+  });
 
   return {
     property_id: String(row.property_id ?? row.id ?? ""),
     landlord_id: String(row.landlord_id ?? ""),
     landlord_name: (row.landlord_name as string) || (row.full_name as string) || "Landlord",
-    landlord_phone: (row.landlord_phone as string) || (row.phone as string) || "",
+    landlord_phone: String(row.landlord_phone ?? row.phone ?? "").replace(/[^+0-9]/g, "").slice(0, 16),
     title: (row.title as string) || "Untitled Property",
     property_type: propertyType,
     price_npr: price,

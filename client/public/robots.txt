@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /list-property
+Sitemap: https://myrentnepal.com/sitemap.xml

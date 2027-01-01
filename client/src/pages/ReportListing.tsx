@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -11,6 +11,8 @@ const labelClass = "text-xs font-bold uppercase tracking-wider block mb-1";
 export default function ReportListing() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const startedAt = useRef(Date.now());
+  const [website, setWebsite] = useState(""); // honeypot: humans never see/fill this
   const [form, setForm] = useState({
     listing_title: "",
     reason: "",
@@ -25,6 +27,7 @@ export default function ReportListing() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (website || Date.now() - startedAt.current < 3000) { setSubmitted(true); return; }
     setSubmitting(true);
     const error = await submitReport({
       listing_title: form.listing_title.trim(),
@@ -57,10 +60,11 @@ export default function ReportListing() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
+            <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", opacity: 0 }} />
             <div>
               <label className={labelClass}>Property Title / URL</label>
               <input
-                required
+                required maxLength={200}
                 type="text"
                 value={form.listing_title}
                 onChange={(e) => update("listing_title", e.target.value)}
@@ -88,7 +92,7 @@ export default function ReportListing() {
             <div>
               <label className={labelClass}>Details (optional)</label>
               <textarea
-                rows={3}
+                rows={3} maxLength={2000}
                 value={form.details}
                 onChange={(e) => update("details", e.target.value)}
                 placeholder="What happened? Any evidence helps our review."
