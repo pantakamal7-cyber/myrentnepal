@@ -53,7 +53,7 @@ export default function ReportListing() {
         <p className="text-sm text-muted-foreground mb-6">See a fake listing, duplicate post, or broker scam? Report it below to keep our platform clean.</p>
         {submitted ? (
           <div className="p-4 bg-green-50 text-green-800 text-sm font-medium border border-green-200" style={{ borderRadius: "2px" }}>
-            Thank you. Our verification team will review this property listing within 24 hours.
+            Thank you. MYRENT will review this report.
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">

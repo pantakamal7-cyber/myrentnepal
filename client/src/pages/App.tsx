@@ -65,7 +65,7 @@ function VerificationPage() {
       <div className="container px-4 flex-1 py-12 max-w-3xl mx-auto">
         <h1 className="text-3xl font-bold text-[#1A1208] mb-6" style={{ fontFamily: "'Playfair Display', serif" }}>Verification Process</h1>
         <div className="space-y-4 text-sm text-[#1A1208]/80 leading-relaxed">
-          <p>Our verification process ensures 100% direct connections between tenants and real landlords across Kathmandu.</p>
+          <p>Verification is document review plus confirming details with the landlord. It reduces broker and fake-listing risk, but always visit before paying.</p>
         </div>
       </div>
       <Footer />

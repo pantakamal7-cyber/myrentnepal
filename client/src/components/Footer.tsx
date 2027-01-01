@@ -21,7 +21,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-sm leading-relaxed text-[#F5EFE0]/60 mb-4" style={{ fontFamily: "'DM Sans', sans-serif" }}>
-              Kathmandu's most trusted direct rental platform. No brokers. No fake listings. Just honest connections.
+              A newly launched direct rental platform for Kathmandu. No brokers, document-checked Verified badges, and honest sample labelling while we grow.
             </p>
             <div className="flex items-center gap-2 text-xs text-[#7A8C6E]">
               <ShieldCheck size={14} />

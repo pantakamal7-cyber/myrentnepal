@@ -9,12 +9,12 @@ export default function Terms() {
         <h1 className="text-4xl font-black text-[#1A1208] mb-2" style={{ fontFamily: "'Playfair Display', serif" }}>
           Terms & Conditions
         </h1>
-        <p className="text-muted-foreground text-sm mb-8">Last updated: June 2026</p>
+        <p className="text-muted-foreground text-sm mb-8">Last updated: January 2027</p>
         
         <div className="space-y-6 text-[#1A1208]/90 leading-relaxed text-sm">
           <section className="bg-white p-6 border border-border" style={{ borderRadius: "2px" }}>
-            <h2 className="font-bold text-lg mb-2 text-[#C4622D]">1. 100% Broker-Free Commitment</h2>
-            <p>MYRENT is an exclusive direct-to-tenant property marketplace. Real estate brokers, agents, and middle-men are strictly prohibited from listing properties or charging commissions. If you are found to be a broker representing a property, your listing profile will be permanently banned immediately.</p>
+            <h2 className="font-bold text-lg mb-2 text-[#C4622D]">1. Broker-Free Rule</h2>
+            <p>MYRENT is an exclusive direct-to-tenant property marketplace. Real estate brokers, agents, and middle-men are strictly prohibited from listing properties or charging commissions. If MYRENT confirms you are a broker representing a property, your listing can be removed and you may be blocked from listing again.</p>
           </section>
 
           <section className="bg-white p-6 border border-border" style={{ borderRadius: "2px" }}>

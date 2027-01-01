@@ -31,8 +31,9 @@ export default function PropertyCard({ property: listing, index = 0 }: PropertyC
 
   // Expiry calculation hook blocks
   const daysLeft = getDaysUntilExpiry(expiryDate);
-  const isExpiringSoon = daysLeft <= 3 && daysLeft > 0;
-  const isExpired = daysLeft <= 0;
+  const isSample = !!listing?.is_sample;
+  const isExpiringSoon = !isSample && daysLeft <= 3 && daysLeft > 0;
+  const isExpired = !isSample && daysLeft <= 0;
 
   const staggerClass = `stagger-${Math.min(index + 1, 6)}`;
 
@@ -88,8 +89,8 @@ export default function PropertyCard({ property: listing, index = 0 }: PropertyC
               {propertyType}
             </span>
           </div>
-          {/* View count */}
-          <div
+          {/* View count (real listings only) */}
+          {!isSample && (<div
             className="absolute bottom-2 right-2 flex items-center gap-1 text-white text-xs"
             style={{
               background: "rgba(26,18,8,0.6)",
@@ -100,7 +101,7 @@ export default function PropertyCard({ property: listing, index = 0 }: PropertyC
           >
             <Eye size={10} />
             {viewCount}
-          </div>
+          </div>)}
         </div>
 
         {/* Content Layout Body */}
@@ -170,6 +171,12 @@ export default function PropertyCard({ property: listing, index = 0 }: PropertyC
             </span>
           </div>
 
+          {isSample && (
+            <div className="expiry-warning flex items-center gap-2 mb-2 border-l-yellow-500 bg-yellow-50">
+              <AlertTriangle size={12} className="text-yellow-700 shrink-0" />
+              <span className="text-yellow-800">Sample listing — not available to rent</span>
+            </div>
+          )}
           {/* Condition tracking display fields */}
           {isExpiringSoon && (
             <div className="expiry-warning flex items-center gap-2 mb-2">
@@ -187,7 +194,7 @@ export default function PropertyCard({ property: listing, index = 0 }: PropertyC
           {/* Footer view details row */}
           <div className="flex items-center justify-between pt-2 border-t border-border">
             <span className="text-xs text-muted-foreground" style={{ fontFamily: "'DM Sans', sans-serif" }}>
-              Listed {new Date(dateListed).toLocaleDateString("en-NP", { day: "numeric", month: "short" })}
+              {isSample ? "Sample — example only" : `Listed ${new Date(dateListed).toLocaleDateString("en-NP", { day: "numeric", month: "short" })}`}
             </span>
             <span
               className="text-xs font-semibold text-[#C4622D] group-hover:underline"

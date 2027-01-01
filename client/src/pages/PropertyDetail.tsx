@@ -122,9 +122,6 @@ export default function PropertyDetail() {
     window.open(`https://wa.me/${listing.landlord_phone.replace(/[^0-9]/g, "")}?text=${msg}`, "_blank");
   };
 
-  const handleViber = () => {
-    toast.info("Opening Viber...", { description: `Calling ${listing.landlord_phone}` });
-  };
 
   const handleReport = async () => {
     if (!reportReason) {
@@ -149,7 +146,7 @@ export default function PropertyDetail() {
     }
     setReportSubmitted(true);
     toast.success("Report submitted", {
-      description: "Our team will review this listing within 24 hours. Thank you for keeping MYRENT safe.",
+      description: "MYRENT will review this report. Thank you for helping keep listings honest.",
     });
     setTimeout(() => setReportOpen(false), 2000);
   };
@@ -423,7 +420,7 @@ export default function PropertyDetail() {
                   <div>
                     <h3 className="text-sm font-bold text-[#1A1208] mb-1">Something wrong with this listing?</h3>
                     <p className="text-xs text-muted-foreground">
-                      If this property is already rented, fake, or the landlord is charging broker fees, please report it. High report counts trigger admin review.
+                      If this property is already rented, fake, or the landlord is charging broker fees, please report it. Reports are reviewed by MYRENT and confirmed fake or broker listings can be removed.
                     </p>
                   </div>
                   <button
@@ -604,7 +601,7 @@ export default function PropertyDetail() {
                 Similar Properties Nearby
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {related.map((l, i) => <PropertyCard key={l.property_id} listing={l} index={i} />)}
+                {related.map((l, i) => <PropertyCard key={l.property_id} property={l} index={i} />)}
               </div>
             </div>
           )}
@@ -626,7 +623,7 @@ export default function PropertyDetail() {
               <div className="text-center py-6">
                 <CheckCircle2 size={40} className="text-[#7A8C6E] mx-auto mb-3" />
                 <p className="font-semibold text-[#1A1208]">Report Submitted</p>
-                <p className="text-sm text-muted-foreground mt-1">Our team will review within 24 hours.</p>
+                <p className="text-sm text-muted-foreground mt-1">MYRENT will review this report.</p>
               </div>
             ) : (
               <>

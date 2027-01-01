@@ -188,7 +188,7 @@ export default function ListProperty() {
       setSubmitted(true);
       if (documentPath) {
         toast.success("Listing submitted for verification!", {
-          description: "Your document was uploaded. Our team will review it within 24-48 hours.",
+          description: "Your document was uploaded. MYRENT will review it before the Verified badge is shown.",
         });
       } else {
         toast.warning("Listing submitted — document still needed", {
@@ -239,7 +239,7 @@ export default function ListProperty() {
             <div className="bg-[#F5EFE0] border border-border p-4 text-left mb-6 space-y-2" style={{ borderRadius: "2px" }}>
               <div className="flex items-center gap-2 text-sm">
                 <Clock size={14} className="text-[#C4622D]" />
-                <span>Your listing will go live once documents are verified (24-48 hrs)</span>
+                <span>Your listing shows the Verified badge once documents are reviewed</span>
               </div>
               <div className="flex items-center gap-2 text-sm">
                 <Clock size={14} className="text-amber-600" />
@@ -247,7 +247,7 @@ export default function ListProperty() {
               </div>
               <div className="flex items-center gap-2 text-sm">
                 <Ban size={14} className="text-[#C4622D]" />
-                <span>Your broker-free pledge is recorded and enforced</span>
+                <span>Your broker-free pledge is recorded with your listing</span>
               </div>
             </div>
             <div className="flex gap-3">
@@ -736,7 +736,7 @@ export default function ListProperty() {
                       Broker-Free Pledge (Required — Rule A)
                     </p>
                     <p className="text-sm text-[#1A1208] leading-relaxed">
-                      <strong>"I confirm that I am the owner or a direct family member of this property. I will not charge any broker fees to the tenant. I understand that if 3 unique users report otherwise, my account will be automatically suspended."</strong>
+                      <strong>"I confirm that I am the owner or a direct family member of this property. I will not charge any broker fees to the tenant. I understand that if users report otherwise, MYRENT will review the reports and my listing can be removed."</strong>
                     </p>
                     {!form.broker_confirmed && (
                       <p className="text-xs text-[#C4622D] mt-2 flex items-center gap-1">

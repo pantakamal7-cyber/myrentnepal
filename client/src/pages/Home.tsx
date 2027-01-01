@@ -84,7 +84,7 @@ export default function Home() {
             >
               Find Your Home.<br />
               <span className="text-[#C4622D]">No Brokers.</span><br />
-              No Fake Listings.
+              Direct From Landlords.
             </h1>
 
             {/* Subheadline */}
@@ -247,7 +247,7 @@ export default function Home() {
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {recentListings.map((listing, i) => (
-              <PropertyCard key={listing.property_id} listing={listing} index={i} />
+              <PropertyCard key={listing.property_id} property={listing} index={i} />
             ))}
           </div>
 

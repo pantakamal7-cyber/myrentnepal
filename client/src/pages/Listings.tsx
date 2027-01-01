@@ -96,7 +96,7 @@ export default function Listings() {
               </div>
               <button onClick={() => setSidebarOpen(true)} className="lg:hidden px-4 border border-border flex items-center gap-2 text-sm bg-white" style={{ borderRadius: "2px" }}><Filter size={14} /> Filter</button>
             </div>
-            <div className="text-sm text-muted-foreground">{`${filtered.length} properties available`}</div>
+            <div className="text-sm text-muted-foreground">{(() => { const samples = filtered.filter((l) => l.is_sample).length; const live = filtered.length - samples; return samples > 0 ? `${samples} sample listing${samples !== 1 ? "s" : ""} — ${live} live rental${live !== 1 ? "s" : ""} yet` : `${live} live rental${live !== 1 ? "s" : ""} available`; })()}</div>
             {filtered.length === 0 ? (
               <div className="py-20 text-center space-y-3 border border-dashed border-border" style={{ borderRadius: "4px" }}>
                 <p className="text-muted-foreground text-sm">No listings match your filter paths.</p>

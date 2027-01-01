@@ -1,11 +1,11 @@
 /*
  * MYRENT How It Works Page – "Nepali Terracotta & Ink" Design
- * Explains the platform, anti-fraud rules, and database schema overview
+ * Explains the platform and anti-fraud rules
  */
 import { useLocation } from "wouter";
 import {
   ShieldCheck, Ban, Clock, Flag, Phone, Search, Upload,
-  CheckCircle2, ArrowRight, Database, Users, Home, FileText
+  CheckCircle2, ArrowRight, Users, Home
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -120,7 +120,7 @@ export default function HowItWorks() {
                   icon: Ban,
                   title: "The Broker Filter",
                   detail: "Every landlord must explicitly check a box confirming: \"I am the owner/direct family member of this property. I will not charge any broker fees to the tenant.\" This pledge is recorded in our database. Reports that a landlord charged broker fees are reviewed by MYRENT and the listing can be removed.",
-                  badge: "Account Auto-Suspend on 3 Reports",
+                  badge: "Reports Reviewed — Listing Can Be Removed",
                 },
                 {
                   rule: "Rule B",
@@ -135,8 +135,8 @@ export default function HowItWorks() {
                   color: "#8B2020",
                   icon: Flag,
                   title: "The Community Report Button",
-                  detail: "Every property page features a highly visible 'Report Fake/Rented Listing' button. Users can report: property already rented, fake details, broker fees charged, photos don't match, or owner not genuine. High report ratios trigger automated admin review flag alerts. Listings with 5+ reports are temporarily hidden pending review.",
-                  badge: "Admin Alert on High Reports",
+                  detail: "Every property page features a highly visible 'Report Fake/Rented Listing' button. Users can report: property already rented, fake details, broker fees charged, photos don't match, or owner not genuine. Reports are saved privately and reviewed by MYRENT. If a report is confirmed, the listing can be removed and the landlord may be blocked from listing again.",
+                  badge: "Reports Reviewed by MYRENT",
                 },
               ].map((item) => {
                 const Icon = item.icon;
@@ -164,83 +164,6 @@ export default function HowItWorks() {
                         </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Database Schema Overview */}
-          <section>
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-5 h-px bg-[#C4622D]" />
-              <span className="text-xs font-bold uppercase tracking-widest text-[#C4622D]">Technical Architecture</span>
-            </div>
-            <h2 className="text-3xl font-black text-[#1A1208] mb-8" style={{ fontFamily: "'Playfair Display', serif" }}>
-              Database Schema
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {[
-                {
-                  table: "Users",
-                  icon: Users,
-                  fields: [
-                    "User_ID (PK)",
-                    "Full_Name",
-                    "Email (email-code login)",
-                    "Email",
-                    "User_Role (Tenant / Landlord)",
-                    "Account_Status (Pending / Verified / Flagged)",
-                  ],
-                },
-                {
-                  table: "Listings",
-                  icon: Home,
-                  fields: [
-                    "Property_ID (PK)",
-                    "Landlord_ID (FK → Users)",
-                    "Title",
-                    "Property_Type",
-                    "Price_NPR, Deposit_NPR",
-                    "Precise_Location (Ward Dropdown)",
-                    "Amenities_List, Images_URLs",
-                    "Availability_Status",
-                    "Date_Listed, Expiry_Date",
-                    "View_Count, Report_Count",
-                  ],
-                },
-                {
-                  table: "Verifications",
-                  icon: FileText,
-                  fields: [
-                    "Verification_ID (PK)",
-                    "Property_ID (FK → Listings)",
-                    "Document_Type",
-                    "  · Citizenship Copy",
-                    "  · Lalpurja/Land Certificate",
-                    "  · Ward Utilities Bill",
-                    "Admin_Approval_Status",
-                    "  (Pending / Approved / Rejected)",
-                  ],
-                },
-              ].map((schema) => {
-                const Icon = schema.icon;
-                return (
-                  <div key={schema.table} className="bg-[#1A1208] text-[#F5EFE0] p-5" style={{ borderRadius: "2px" }}>
-                    <div className="flex items-center gap-2 mb-4">
-                      <Database size={15} className="text-[#C4622D]" />
-                      <h3 className="font-bold text-[#F5EFE0]" style={{ fontFamily: "'Playfair Display', serif" }}>
-                        {schema.table}
-                      </h3>
-                    </div>
-                    <ul className="space-y-1.5">
-                      {schema.fields.map((field, i) => (
-                        <li key={i} className={`text-xs flex items-start gap-2 ${field.startsWith("  ·") ? "pl-4 text-[#F5EFE0]/40" : "text-[#F5EFE0]/70"}`}>
-                          {!field.startsWith("  ·") && <span className="text-[#C4622D] mt-0.5 shrink-0">›</span>}
-                          <span>{field.replace("  · ", "")}</span>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
                 );
               })}
