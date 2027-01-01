@@ -101,6 +101,11 @@ export default function ListProperty() {
     // Upload the verification document to private storage if provided.
     // If storage is not set up yet, the listing still saves and the
     // landlord is told plainly that MYRENT will collect the document.
+    if (docFile) {
+      const okType = docFile.type.startsWith("image/") || docFile.type === "application/pdf";
+      if (!okType) { toast.error("Document must be a photo or PDF."); return; }
+      if (docFile.size > 10 * 1024 * 1024) { toast.error("Document must be under 10 MB."); return; }
+    }
     let documentPath: string | null = null;
     let docUploadFailed = false;
     if (docFile && userId) {
@@ -693,7 +698,12 @@ export default function ListProperty() {
                         type="file"
                         accept="image/*,.pdf"
                         className="hidden"
-                        onChange={(e) => setDocFile(e.target.files?.[0] ?? null)}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0] ?? null;
+                          if (f && !(f.type.startsWith("image/") || f.type === "application/pdf")) { toast.error("Document must be a photo or PDF."); e.target.value = ""; return; }
+                          if (f && f.size > 10 * 1024 * 1024) { toast.error("Document must be under 10 MB."); e.target.value = ""; return; }
+                          setDocFile(f);
+                        }}
                       />
                     </label>
                     {!docFile && (

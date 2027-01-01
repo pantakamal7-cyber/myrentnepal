@@ -9,6 +9,9 @@ import { useEffect, useState } from "react";
 import { supabase } from "../supabaseClient";
 import { MOCK_LISTINGS, PROPERTY_TYPES, type Listing, type PropertyType } from "./data";
 
+const PUBLIC_COLUMNS =
+  "property_id,landlord_id,landlord_name,landlord_phone,title,property_type,price_npr,security_deposit_npr,security_deposit,location,ward,exact_address,amenities,images,date_listed,expiry_date,availability_status,view_count,report_count,is_verified,is_broker_free,water_availability,parking_bike,parking_car,electricity_submeter,bedrooms,bathrooms,area_sqft,description,lat,lng,created_at";
+
 function toStringArray(value: unknown): string[] {
   if (Array.isArray(value)) return value.map(String).filter(Boolean);
   if (typeof value === "string" && value.trim()) {
@@ -92,7 +95,7 @@ export async function fetchVerifiedListings(): Promise<Listing[] | null> {
     const today = new Date().toISOString().slice(0, 10);
     const { data, error } = await supabase
       .from("Listing")
-      .select("*")
+      .select(PUBLIC_COLUMNS)
       .eq("is_verified", true)
       .gte("expiry_date", today)
       .order("created_at", { ascending: false });
@@ -109,7 +112,7 @@ export async function fetchListingById(id: string): Promise<Listing | null> {
     const today = new Date().toISOString().slice(0, 10);
     const { data, error } = await supabase
       .from("Listing")
-      .select("*")
+      .select(PUBLIC_COLUMNS)
       .eq("property_id", id)
       .eq("is_verified", true)
       .gte("expiry_date", today)
