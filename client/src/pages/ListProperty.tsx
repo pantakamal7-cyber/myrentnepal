@@ -290,7 +290,7 @@ export default function ListProperty() {
             List Your Property
           </h1>
           <p className="text-[#F5EFE0]/60 text-sm mt-1">
-            Reach thousands of verified tenants in Kathmandu. No broker, no commission.
+            Free for landlords for the first 6 months (launch offer) — then a monthly plan. No broker, no commission.
           </p>
         </div>
       </div>
@@ -348,7 +348,7 @@ export default function ListProperty() {
                 </div>
                 <div>
                   <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">
-                    Phone Number (for OTP) *
+                    Phone Number (shown to tenants) *
                   </label>
                   <div className="relative">
                     <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#C4622D]" />

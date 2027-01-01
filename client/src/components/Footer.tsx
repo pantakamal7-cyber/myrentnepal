@@ -39,6 +39,7 @@ export default function Footer() {
                 { href: "/listings", label: "Browse Listings" },
                 { href: "/list-property", label: "List Your Property" },
                 { href: "/how-it-works", label: "How It Works" },
+                { href: "/pricing", label: "Landlord Pricing" },
                 { href: "/login", label: "Landlord Login" },
               ].map((link) => (
                 <li key={link.href}>

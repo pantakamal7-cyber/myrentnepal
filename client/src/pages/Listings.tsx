@@ -74,10 +74,17 @@ export default function Listings() {
         <div className="container px-4">
           <div className="max-w-xl">
             <h1 className="text-3xl font-bold tracking-tight mb-2" style={{ fontFamily: "'Playfair Display', serif" }}>Browse Listings</h1>
-            <p className="text-sm text-[#F5EFE0]/80">Find properties in Kathmandu verified directly from landlords.</p>
+            <p className="text-sm text-[#F5EFE0]/80">Find properties in Kathmandu listed directly by landlords — no brokers.</p>
           </div>
         </div>
       </div>
+      {listings.some((l) => l.is_sample) && (
+        <div className="bg-yellow-100 border-b border-yellow-300 text-[#1A1208] text-sm px-4 py-3 text-center">
+          <strong>Newly launched:</strong> no live verified listings right now, so the properties below are
+          clearly labelled <strong>Sample listings</strong> to show how MYRENT works — they are not available to rent.
+          Landlords: listing is free for the first 6 months.
+        </div>
+      )}
       <div className="container px-4 flex-1 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           <div className="hidden lg:block lg:col-span-1 border-r pr-6 border-border"><FilterPanel {...panelProps} /></div>

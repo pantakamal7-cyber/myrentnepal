@@ -89,7 +89,7 @@ export default function Home() {
 
             {/* Subheadline */}
             <p className="text-[#F5EFE0]/75 text-lg mb-8 leading-relaxed max-w-xl animate-fade-in-up stagger-2">
-              Connect directly with verified landlords across Kathmandu. Every listing is owner-confirmed, document-verified, and auto-expires to stay fresh.
+              Connect directly with landlords across Kathmandu — no brokers. Document-checked listings carry a Verified badge, and every listing auto-expires after 14 days to stay fresh.
             </p>
 
             {/* Search Card */}
@@ -182,9 +182,9 @@ export default function Home() {
             {/* Stats */}
             <div className="flex items-center gap-6 mt-6 animate-fade-in-up stagger-4">
               {[
-                { value: "500+", label: "Verified Listings" },
                 { value: "0", label: "Broker Fees" },
-                { value: "30+", label: "Neighbourhoods" },
+                { value: "14-day", label: "Auto-Expiry" },
+                { value: "Document", label: "Checked Badge" },
               ].map((stat) => (
                 <div key={stat.label}>
                   <div className="text-2xl font-black text-white" style={{ fontFamily: "'Playfair Display', serif" }}>
@@ -225,11 +225,11 @@ export default function Home() {
               <div className="flex items-center gap-2 mb-2">
                 <div className="w-6 h-px bg-[#C4622D]" />
                 <span className="text-xs font-bold uppercase tracking-widest text-[#C4622D]">
-                  Fresh & Verified
+                  Fresh Listings
                 </span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-black text-[#1A1208]" style={{ fontFamily: "'Playfair Display', serif" }}>
-                Recently Verified Listings
+                Latest Listings
               </h2>
             </div>
             <button
@@ -240,8 +240,13 @@ export default function Home() {
             </button>
           </div>
 
+          {listings.some((l) => l.is_sample) && (
+            <p className="mb-6 bg-yellow-100 border border-yellow-300 text-[#1A1208] text-sm px-4 py-3">
+              <strong>Newly launched:</strong> the properties below are clearly labelled <strong>Sample listings</strong> to show how MYRENT works — they are not available to rent. Real verified listings will replace them.
+            </p>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {verifiedListings.slice(0, 6).map((listing, i) => (
+            {recentListings.map((listing, i) => (
               <PropertyCard key={listing.property_id} listing={listing} index={i} />
             ))}
           </div>
@@ -278,19 +283,19 @@ export default function Home() {
               {
                 step: "01",
                 title: "Search & Filter",
-                desc: "Browse verified listings by location, price range, and property type. Every listing shows real photos and exact ward addresses.",
+                desc: "Browse listings by location, price range, and property type. Real listings show the landlord's own photos — or an honest 'No photo yet' — never AI or stock photos.",
                 icon: Search,
               },
               {
                 step: "02",
                 title: "Verify & Trust",
-                desc: "Every landlord provides Citizenship, Lalpurja, or Ward Utilities Bill for verification. Listings auto-expire after 14 days so rented rooms do not stay online.",
+                desc: "Landlords can submit Citizenship, Lalpurja, or Ward Utilities Bill documents for a document-checked badge. Listings auto-expire after 14 days so rented rooms do not stay online.",
                 icon: ShieldCheck,
               },
               {
                 step: "03",
                 title: "Call Directly",
-                desc: "Click 'Call Landlord' or 'WhatsApp/Viber Chat' to connect instantly. No middlemen, no broker fees — ever.",
+                desc: "Click 'Call Landlord' or 'WhatsApp Chat' to connect directly. No middlemen, no broker fees — ever.",
                 icon: Phone,
               },
             ].map((item) => {
@@ -332,7 +337,7 @@ export default function Home() {
               Our Anti-Fraud System
             </h2>
             <p className="text-muted-foreground mt-2 max-w-xl text-sm">
-              Three strict behavioral rules are enforced on every listing and every landlord account on MYRENT.
+              Three rules help keep MYRENT broker-free and fresh.
             </p>
           </div>
 
@@ -343,8 +348,8 @@ export default function Home() {
                 label: "The Broker Filter",
                 color: "#C4622D",
                 icon: Ban,
-                title: "Zero Broker Guarantee",
-                desc: "Landlords must confirm: \"I am the owner/direct family member. I will not charge broker fees.\" If 3 unique users report otherwise, the account auto-suspends.",
+                title: "Zero Broker Rule",
+                desc: "Landlords must confirm: \"I am the owner/direct family member. I will not charge broker fees.\" Reports of broker fees are reviewed and listings can be removed.",
               },
               {
                 rule: "Rule B",
@@ -360,7 +365,7 @@ export default function Home() {
                 color: "#8B2020",
                 icon: Flag,
                 title: "Community Report System",
-                desc: "Every property page has a visible 'Report Fake/Rented Listing' button. High report ratios trigger automated admin review flag alerts.",
+                desc: "Every property page has a visible 'Report Fake/Rented Listing' button. Reports are saved privately for MYRENT to review.",
               },
             ].map((item) => {
               const Icon = item.icon;
@@ -426,10 +431,10 @@ export default function Home() {
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { type: "Room", img: "https://d2xsxph8kpxj0f.cloudfront.net/310519663755386170/8e4NgY2DZA8BzBnmerH6zW/property_room-97thervvkFxgwxbfyeF6ZH.webp", count: "180+ listings", from: "Rs. 5,000" },
-              { type: "Flat", img: "https://d2xsxph8kpxj0f.cloudfront.net/310519663755386170/8e4NgY2DZA8BzBnmerH6zW/property_flat-k9RdXoL8964gtbQwCfzx7N.webp", count: "240+ listings", from: "Rs. 12,000" },
-              { type: "Full House", img: "https://d2xsxph8kpxj0f.cloudfront.net/310519663755386170/8e4NgY2DZA8BzBnmerH6zW/property_house-jciBQvGVqXqghBvHwqudo8.webp", count: "60+ listings", from: "Rs. 30,000" },
-              { type: "Shutter/Commercial", img: "https://d2xsxph8kpxj0f.cloudfront.net/310519663755386170/8e4NgY2DZA8BzBnmerH6zW/property_commercial-dv9MZTaiv6jxJAqn3HD8bH.webp", count: "45+ listings", from: "Rs. 20,000" },
+              { type: "Room", img: "https://d2xsxph8kpxj0f.cloudfront.net/310519663755386170/8e4NgY2DZA8BzBnmerH6zW/property_room-97thervvkFxgwxbfyeF6ZH.webp", from: "Rs. 5,000" },
+              { type: "Flat", img: "https://d2xsxph8kpxj0f.cloudfront.net/310519663755386170/8e4NgY2DZA8BzBnmerH6zW/property_flat-k9RdXoL8964gtbQwCfzx7N.webp", from: "Rs. 12,000" },
+              { type: "Full House", img: "https://d2xsxph8kpxj0f.cloudfront.net/310519663755386170/8e4NgY2DZA8BzBnmerH6zW/property_house-jciBQvGVqXqghBvHwqudo8.webp", from: "Rs. 30,000" },
+              { type: "Shutter/Commercial", img: "https://d2xsxph8kpxj0f.cloudfront.net/310519663755386170/8e4NgY2DZA8BzBnmerH6zW/property_commercial-dv9MZTaiv6jxJAqn3HD8bH.webp", from: "Rs. 20,000" },
             ].map((item, i) => (
               <button
                 key={item.type}
@@ -451,8 +456,7 @@ export default function Home() {
                     {item.type}
                   </div>
                   <div className="text-white/70 text-xs mt-0.5" style={{ fontFamily: "'DM Sans', sans-serif" }}>
-                    {item.count}
-                  </div>
+                    </div>
                   <div className="text-[#C4622D] text-xs font-semibold mt-0.5" style={{ fontFamily: "'DM Sans', sans-serif" }}>
                     From {item.from}/mo
                   </div>
@@ -470,7 +474,7 @@ export default function Home() {
             Are You a Landlord?
           </h2>
           <p className="text-white/80 text-lg mb-8 max-w-xl mx-auto" style={{ fontFamily: "'DM Sans', sans-serif" }}>
-            List your property for free. Reach thousands of verified tenants in Kathmandu. No broker, no commission — just direct connections.
+            List your property free for the first 6 months (launch offer). Reach tenants in Kathmandu directly — no broker, no commission.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
@@ -479,7 +483,7 @@ export default function Home() {
               style={{ borderRadius: "2px" }}
             >
               <PlusCircle size={18} />
-              List Your Property Free
+              List Your Property — Free 6 Months
             </button>
             <button
               onClick={() => navigate("/how-it-works")}

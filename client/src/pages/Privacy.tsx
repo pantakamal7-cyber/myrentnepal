@@ -31,7 +31,7 @@ export default function Privacy() {
           <section>
             <h2 className="text-lg font-bold text-[#1A1208] mb-2">3. Communications</h2>
             <p>
-              By providing your telephone number, you consent to receive transaction alerts, verification notifications, and availability check reminders via SMS or direct phone call regarding your current properties.
+              By providing your telephone number, you agree we may contact you by phone or WhatsApp about your listings, verification, and expiry/extension.
             </p>
           </section>
 

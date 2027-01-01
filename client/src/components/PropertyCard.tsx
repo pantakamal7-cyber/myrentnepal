@@ -58,13 +58,18 @@ export default function PropertyCard({ property: listing, index = 0 }: PropertyC
           )}
           {/* Badges overlay */}
           <div className="absolute top-2 left-2 flex flex-col gap-1">
-            {(listing?.is_verified === true || listing?.is_verified === "TRUE") && (
+            {listing?.is_sample && (
+              <span className="text-xs font-bold px-2 py-0.5 bg-yellow-400 text-[#1A1208] uppercase tracking-wide">
+                Sample listing
+              </span>
+            )}
+            {!listing?.is_sample && (listing?.is_verified === true || listing?.is_verified === "TRUE") && (
               <span className="verified-badge">
                 <ShieldCheck size={10} />
                 Verified
               </span>
             )}
-            {(listing?.is_broker_free === true || listing?.is_broker_free === "TRUE") && (
+            {!listing?.is_sample && (listing?.is_broker_free === true || listing?.is_broker_free === "TRUE") && (
               <span className="broker-free-badge">
                 No Broker
               </span>

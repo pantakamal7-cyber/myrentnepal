@@ -49,9 +49,9 @@ export default function HowItWorks() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[
-                { step: "01", icon: Search, title: "Search & Filter", desc: "Use our location dropdown (30+ Kathmandu wards), price slider (Rs. 5,000–1,00,000+), and property type filter to find exactly what you need." },
-                { step: "02", icon: ShieldCheck, title: "Check Verification", desc: "Every listing shows a Verified badge if the landlord has submitted ownership documents (Citizenship, Lalpurja, or Ward Bill) approved by our admin team." },
-                { step: "03", icon: Phone, title: "Call Directly", desc: "Click 'Call Landlord Directly' or 'WhatsApp/Viber Chat' to connect instantly. No registration required. No broker. No commission." },
+                { step: "01", icon: Search, title: "Search & Filter", desc: "Use our location dropdown (Kathmandu areas), price slider (Rs. 5,000–1,00,000+), and property type filter to find exactly what you need." },
+                { step: "02", icon: ShieldCheck, title: "Check Verification", desc: "A listing shows a Verified badge only after the landlord's ownership documents (Citizenship, Lalpurja, or Ward Bill) have been reviewed." },
+                { step: "03", icon: Phone, title: "Call Directly", desc: "Click 'Call Landlord Directly' or 'WhatsApp Chat' to connect directly. Browsing needs no account. No broker. No commission." },
               ].map((item) => {
                 const Icon = item.icon;
                 return (
@@ -81,10 +81,10 @@ export default function HowItWorks() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
               {[
-                { step: "01", icon: Users, title: "Create Account", desc: "Register with your phone number (OTP verified). No email required." },
+                { step: "01", icon: Users, title: "Create Account", desc: "Sign in with an email code — no password. Listing a property needs sign-in so it is tied to your account." },
                 { step: "02", icon: Home, title: "Add Listing", desc: "Fill in property details: type, location (ward dropdown), price, utilities, amenities, and photos." },
                 { step: "03", icon: Upload, title: "Submit Documents", desc: "Upload your Citizenship copy, Lalpurja, or Ward Utilities Bill for ownership verification." },
-                { step: "04", icon: CheckCircle2, title: "Go Live", desc: "After admin approval (24-48 hrs), your listing goes live with a Verified badge." },
+                { step: "04", icon: CheckCircle2, title: "Go Live", desc: "After document review, your listing can carry a document-checked Verified badge." },
               ].map((item) => {
                 const Icon = item.icon;
                 return (
@@ -119,7 +119,7 @@ export default function HowItWorks() {
                   color: "#C4622D",
                   icon: Ban,
                   title: "The Broker Filter",
-                  detail: "Every landlord must explicitly check a box confirming: \"I am the owner/direct family member of this property. I will not charge any broker fees to the tenant.\" This pledge is recorded in our database. If 3 unique verified users report that the landlord charged broker fees, the account is automatically suspended and flagged for admin review.",
+                  detail: "Every landlord must explicitly check a box confirming: \"I am the owner/direct family member of this property. I will not charge any broker fees to the tenant.\" This pledge is recorded in our database. Reports that a landlord charged broker fees are reviewed by MYRENT and the listing can be removed.",
                   badge: "Account Auto-Suspend on 3 Reports",
                 },
                 {
@@ -187,7 +187,7 @@ export default function HowItWorks() {
                   fields: [
                     "User_ID (PK)",
                     "Full_Name",
-                    "Phone_Number (OTP login)",
+                    "Email (email-code login)",
                     "Email",
                     "User_Role (Tenant / Landlord)",
                     "Account_Status (Pending / Verified / Flagged)",
@@ -253,7 +253,7 @@ export default function HowItWorks() {
               Ready to Find Your Home?
             </h2>
             <p className="text-white/80 mb-6 text-sm">
-              Browse hundreds of verified, broker-free listings across Kathmandu right now.
+              Browse broker-free listings across Kathmandu. We're newly launched — new verified listings are being added.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button

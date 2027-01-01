@@ -205,12 +205,15 @@ export default function PropertyDetail() {
                 )}
                 {/* Badges */}
                 <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-                  {listing.is_verified && (
+                  {listing.is_sample && (
+                    <span className="text-xs font-bold px-2 py-1 bg-yellow-400 text-[#1A1208] uppercase tracking-wide">Sample listing — not available to rent</span>
+                  )}
+                  {!listing.is_sample && listing.is_verified && (
                     <span className="verified-badge">
                       <ShieldCheck size={10} /> Verified
                     </span>
                   )}
-                  {listing.is_broker_free && (
+                  {!listing.is_sample && listing.is_broker_free && (
                     <span className="broker-free-badge">
                       <Ban size={10} /> No Broker
                     </span>
@@ -465,7 +468,7 @@ export default function PropertyDetail() {
                   {listing.is_broker_free && (
                     <div className="flex items-center gap-2 text-xs text-[#C4622D]">
                       <Ban size={14} />
-                      <span className="font-semibold">Zero Broker Fee Guaranteed</span>
+                      <span className="font-semibold">No Broker Fee</span>
                     </div>
                   )}
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -475,6 +478,11 @@ export default function PropertyDetail() {
                 </div>
 
                 {/* Primary CTAs */}
+                {listing.is_sample ? (
+                  <div className="bg-yellow-100 border border-yellow-300 text-[#1A1208] text-sm px-4 py-3 mb-3">
+                    This is a <strong>sample listing</strong> showing how MYRENT works. It is not a real property and there is no landlord to contact.
+                  </div>
+                ) : (
                 <div className="space-y-3">
                   <button
                     onClick={handleCall}
@@ -493,8 +501,10 @@ export default function PropertyDetail() {
                     WhatsApp Chat
                   </button>
                 </div>
+                )}
 
                 {/* Phone number visible */}
+                {!listing.is_sample && (
                 <div className="mt-3 text-center">
                   <a
                     href={`tel:${listing.landlord_phone}`}
@@ -506,6 +516,7 @@ export default function PropertyDetail() {
                     No registration required to call
                   </div>
                 </div>
+                )}
 
                 {/* Save & Share */}
                 <div className="flex gap-2 mt-4 pt-4 border-t border-border">

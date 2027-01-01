@@ -34,6 +34,7 @@ export default function Navbar() {
     { href: "/listings", label: "Browse Listings", icon: Search },
     { href: "/list-property", label: "List Property", icon: PlusCircle },
     { href: "/how-it-works", label: "How It Works", icon: ShieldCheck },
+    { href: "/pricing", label: "Pricing", icon: ShieldCheck },
   ];
 
   return (

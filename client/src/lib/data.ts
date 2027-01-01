@@ -48,6 +48,7 @@ export interface Listing {
   view_count: number;
   report_count: number;
   is_verified: boolean;
+  is_sample?: boolean;
   is_broker_free: boolean;
   water_availability: boolean;
   parking_bike: boolean;
@@ -119,7 +120,8 @@ export const MOCK_LISTINGS: Listing[] = [
     availability_status: "Available",
     view_count: 142,
     report_count: 0,
-    is_verified: true,
+    is_verified: false,
+    is_sample: true,
     is_broker_free: true,
     water_availability: true,
     parking_bike: true,
@@ -153,7 +155,8 @@ export const MOCK_LISTINGS: Listing[] = [
     availability_status: "Available",
     view_count: 89,
     report_count: 0,
-    is_verified: true,
+    is_verified: false,
+    is_sample: true,
     is_broker_free: true,
     water_availability: true,
     parking_bike: true,
@@ -188,7 +191,8 @@ export const MOCK_LISTINGS: Listing[] = [
     availability_status: "Available",
     view_count: 203,
     report_count: 0,
-    is_verified: true,
+    is_verified: false,
+    is_sample: true,
     is_broker_free: true,
     water_availability: true,
     parking_bike: true,
@@ -222,7 +226,8 @@ export const MOCK_LISTINGS: Listing[] = [
     availability_status: "Available",
     view_count: 67,
     report_count: 0,
-    is_verified: true,
+    is_verified: false,
+    is_sample: true,
     is_broker_free: true,
     water_availability: true,
     parking_bike: true,
@@ -255,6 +260,7 @@ export const MOCK_LISTINGS: Listing[] = [
     view_count: 118,
     report_count: 0,
     is_verified: false,
+    is_sample: true,
     is_broker_free: true,
     water_availability: true,
     parking_bike: true,
@@ -288,7 +294,8 @@ export const MOCK_LISTINGS: Listing[] = [
     availability_status: "Available",
     view_count: 54,
     report_count: 1,
-    is_verified: true,
+    is_verified: false,
+    is_sample: true,
     is_broker_free: true,
     water_availability: false,
     parking_bike: true,
